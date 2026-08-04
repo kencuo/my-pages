@@ -11320,6 +11320,12 @@ function applyUserAvatar(avatarElement) {
         cleaned = cleaned.replace(/<qunliao>[\s\S]*?<\/qunliao>/g, '');
         cleaned = cleaned.replace(/<multi>[\s\S]*?<\/multi>/g, '');
         cleaned = cleaned.replace(/<group>[\s\S]*?<\/group>/g, '');
+        // AI 偶尔会省略协议换行：隔离会话标题，并在完整时间字段后拆开紧邻消息。
+        // 只在“|HH:MM] / |HH:MM>”后面紧跟新协议起始符时切分，避免误切消息正文里的普通括号。
+        cleaned = cleaned
+          .replace(/\s*(【和.+?的聊天】)\s*/g, '\n$1\n')
+          .replace(/(\|\d{2}:\d{2}[\]>])[^\S\r\n]*(?=[\[<])/g, '$1\n')
+          .replace(/(\[系统消息\|[^\]\r\n]+\])[^\S\r\n]*(?=[\[<])/g, '$1\n');
         cleaned = cleaned.trim();
         if (!cleaned) {
           console.log('Empty content inside <shouji> tags');
@@ -11413,6 +11419,32 @@ function applyUserAvatar(avatarElement) {
 
         if (!contentOnly) return [];
         return parseShoujiLog(`<shouji>${contentOnly}</shouji>`);
+      }
+
+      function createStructuredStreamBoundaryGate() {
+        let previousText = '';
+        let boundaryCount = 0;
+        const boundaryPattern = /(?:\|\d{2}:\d{2}[\]>]|\[系统消息\|[^\]\r\n]+\])/g;
+
+        return (rawText) => {
+          const currentText = String(rawText || '');
+          const isAppendOnly = !previousText || currentText.startsWith(previousText);
+          const previousLength = isAppendOnly ? previousText.length : 0;
+          if (!isAppendOnly) boundaryCount = 0;
+
+          // 回看少量字符，兼容“|HH:MM]”刚好被分到两个流式 chunk 的情况。
+          const scanFrom = Math.max(0, previousLength - 32);
+          const segment = currentText.slice(scanFrom);
+          boundaryPattern.lastIndex = 0;
+          let match;
+          while ((match = boundaryPattern.exec(segment))) {
+            const absoluteEnd = scanFrom + match.index + match[0].length;
+            if (absoluteEnd > previousLength) boundaryCount += 1;
+          }
+
+          previousText = currentText;
+          return boundaryCount;
+        };
       }
 
       // ==================== MULTI-PRIVATE (<private>) SUPPORT ====================
@@ -17360,6 +17392,9 @@ function applyUserAvatar(avatarElement) {
 
         state.pendingSourceReloadTimerId = setTimeout(() => {
           state.pendingSourceReloadTimerId = null;
+          // 宿主生成事件可能在流式回复期间触发；此时全量重载会清空并重建聊天 DOM。
+          // 回复结束后的 syncToSillyTavern 会再次触发正确的源更新，所以这里直接跳过即可。
+          if (state.isAiReplying) return;
           try {
             loadHistoryFromSillyTavern();
           } catch (_) {}
@@ -17449,6 +17484,7 @@ function applyUserAvatar(avatarElement) {
         updateObservedChatSourceSnapshot();
         state.chatSourceWatcherId = setInterval(() => {
           try {
+            if (state.isAiReplying) return;
             const nextSnapshot = getObservedChatSourceSnapshot();
             if (!hasObservedChatSourceChanged(nextSnapshot)) return;
 
@@ -17627,6 +17663,7 @@ function applyUserAvatar(avatarElement) {
         }
         state.structuredWatchIntervalId = setInterval(() => {
           try {
+            if (state.isAiReplying) return;
             syncActivePrivateConversationFromStructuredSource();
           } catch (_) {}
         }, 1500);
@@ -20998,7 +21035,17 @@ can call down the storm that writes what comes next.
       ].join('\n');
 
       const PRIVATE_AIREQUEST_EXTRA_PROMPT = `结构约束
-不许输出正文和状态栏内容，你的世界里只有手机。请按照以下格式输出。以及：【和{{人名}}的聊天】，不管这个人是谁，你都必须要按照这个人的语气来输出，哪怕是从未提到过的新角色！不许想当然成你认为的角色。你的所有输出必须放在手机框架里：注意，每个<private>区块是不同的联系人，他们不能看到{{user}}与别人的聊天记录！也不能回复user给别人发的消息。以 <shouji> 开头，内部包含一个或多个 <private> 区块，每个区块首行固定写 “【和{{该会话名}}的聊天】”，随后是 1–7 行合法消息格式，最后用 </private> 和 </shouji> 结束。禁止输出任何其他文本或空行。/n一次回复可以包含多个 <private> 区块；若你同时回复不同联系人，请为每个联系人单独写一个 <private> 区块。
+不许输出正文和状态栏内容，你的世界里只有手机。请按照以下格式输出。以及：【和{{人名}}的聊天】，不管这个人是谁，你都必须要按照这个人的语气来输出，哪怕是从未提到过的新角色！不许想当然成你认为的角色。你的所有输出必须放在手机框架里：注意，每个<private>区块是不同的联系人，他们不能看到{{user}}与别人的聊天记录！也不能回复user给别人发的消息。以 <shouji> 开头，内部包含一个或多个 <private> 区块，每个区块首行固定写 “【和{{该会话名}}的聊天】”，随后是 1–7 行合法消息格式，最后用 </private> 和 </shouji> 结束。禁止输出任何其他文本或空行。
+一次回复可以包含多个 <private> 区块；若你同时回复不同联系人，请为每个联系人单独写一个 <private> 区块。
+换行是协议格式的必须部分：<shouji>、<private>、会话标题、每一条消息、</private> 和 </shouji> 都必须分别独占一行。每输出完一条以 ] 或 > 结尾的消息，必须先换行才能输出下一条。严禁把标题和第一条消息连写，严禁把多条消息连写在同一行。
+正确格式示例：
+<shouji>
+<private>
+【和角色昵称的聊天】
+[角色昵称|avatar.png|第一条消息|12:00]
+[角色昵称|avatar.png|第二条消息|12:01]
+</private>
+</shouji>
 每个 <private> 内部所有行的角色昵称必须与该区块标题相同，严格遵循 [角色昵称|头像文件名|内容|HH:MM] 或对应类型格式。若你需要引用用户的某条消息再回复，必须使用尖括号五段式：<角色昵称|头像文件名|被引用的内容|你的新回复|HH:MM>。例如用户发来 [我方消息|我今晚想吃火锅|18:00]，你可以回复 <角色昵称|头像文件名|我今晚想吃火锅|好啊，我们去哪家吃？|18:01>。绝不允许出现“我方消息”或用户姓名。
 记住，你要扮演好<private>标签里面的角色，不许混淆
 任何情况下不允许代替user说话！！不许重复之前的聊天内容，只针对用户最新的消息。
@@ -21242,8 +21289,13 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
           
           let buffer = '';
           let handled = 0;
+          const streamBoundaryGate = createStructuredStreamBoundaryGate();
+          let processedBoundaryCount = 0;
 
-          const processBuffer = () => {
+          const processBuffer = (force = false) => {
+            const boundaryCount = streamBoundaryGate(buffer);
+            if (!force && boundaryCount <= processedBoundaryCount) return;
+            processedBoundaryCount = boundaryCount;
             let msgs = [];
             try {
               msgs = parseAiStructuredMessages(buffer);
@@ -21397,6 +21449,8 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
             }
           }
 
+          // 流结束时强制收尾，处理没有时间字段的系统协议或最后一个完整片段。
+          processBuffer(true);
           let imagePromptTasks = extractAiImagePromptTasks(
             buffer,
             imageGenerationTarget.defaultCharName
@@ -21410,7 +21464,7 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
               ],
               should_stream: false
             });
-            processBuffer();
+            processBuffer(true);
             imagePromptTasks = extractAiImagePromptTasks(
               buffer,
               imageGenerationTarget.defaultCharName
@@ -21425,7 +21479,7 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
               ],
               should_stream: false
             });
-            processBuffer();
+            processBuffer(true);
             imagePromptTasks = extractAiImagePromptTasks(
               buffer,
               imageGenerationTarget.defaultCharName
@@ -21753,8 +21807,13 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
 
           let buffer = '';
           let handled = 0;
+          const streamBoundaryGate = createStructuredStreamBoundaryGate();
+          let processedBoundaryCount = 0;
 
-          const processBuffer = () => {
+          const processBuffer = (force = false) => {
+            const boundaryCount = streamBoundaryGate(buffer);
+            if (!force && boundaryCount <= processedBoundaryCount) return;
+            processedBoundaryCount = boundaryCount;
             let msgs = [];
             try {
               msgs = parseAiStructuredMessages(buffer);
@@ -21837,6 +21896,7 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
             }
           }
 
+          processBuffer(true);
           let imagePromptTasks = extractAiImagePromptTasks(
             buffer,
             imageGenerationTarget.defaultCharName
@@ -21850,7 +21910,7 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
               should_stream: false
             });
             buffer = String(fallback || '');
-            processBuffer();
+            processBuffer(true);
             imagePromptTasks = extractAiImagePromptTasks(
               buffer,
               imageGenerationTarget.defaultCharName
@@ -21945,10 +22005,13 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         toggle.onclick = () => {
           const show = wrap.style.display === 'none';
           wrap.style.display = show ? 'block' : 'none';
+          state.debugEnabled = show;
           localStorage.setItem('ai_debug_visible', show ? '1' : '0');
+          if (show) window.__updateAIDebug && window.__updateAIDebug();
         };
         document.getElementById('ai-debug-close').onclick = () => {
           wrap.style.display = 'none';
+          state.debugEnabled = false;
           localStorage.setItem('ai_debug_visible', '0');
         };
         document.getElementById('ai-debug-copy').onclick = () => {
@@ -21963,10 +22026,13 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         // 持久化显示状态
         if (localStorage.getItem('ai_debug_visible') === '1') {
           wrap.style.display = 'block';
+          state.debugEnabled = true;
         }
 
-        // 数据渲染函数
-        window.__updateAIDebug = () => {
+        // 数据渲染函数：流式输出期间合并更新，避免每个 token 都触发 JSON 序列化和 DOM 写入。
+        let aiDebugUpdateTimer = null;
+        const renderAIDebug = () => {
+          if (wrap.style.display === 'none') return;
           const d = window.__aiDebug || {};
           const el = id => document.getElementById(id);
           const json = (o) => {
@@ -21979,6 +22045,13 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
           (el('ai-debug-stream')||{}).textContent = d.stream || '';
           (el('ai-debug-messages')||{}).textContent = json(d.messages || []);
           (el('ai-debug-error')||{}).textContent = d.error || '';
+        };
+        window.__updateAIDebug = () => {
+          if (aiDebugUpdateTimer !== null) return;
+          aiDebugUpdateTimer = setTimeout(() => {
+            aiDebugUpdateTimer = null;
+            renderAIDebug();
+          }, 80);
         };
 
         // 键盘快捷键 Ctrl+Shift+D 切换
