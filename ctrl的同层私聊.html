@@ -26548,10 +26548,13 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
             const merged = splitGroupMembers([...(existing.members || []), ...members].join(','));
             existing.members = merged;
             if (!existing.addTime) existing.addTime = new Date().toISOString();
-            switchPrivateChat(existingIndex, 'group');
+            // Messages were synced before changing the group list; avoid syncing again
+            // after an insertion/index change, which can write the previous group into
+            // the newly created conversation.
+            switchPrivateChat(existingIndex, 'group', { skipSync: true });
           } else {
             groups.unshift({ name: groupName, members, messages: [], addTime: new Date().toISOString() });
-            switchPrivateChat(0, 'group');
+            switchPrivateChat(0, 'group', { skipSync: true });
           }
 
           buildPrivateChatTabs(getGroupsList(), state.currentGroupIndex || 0);
