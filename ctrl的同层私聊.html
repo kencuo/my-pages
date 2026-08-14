@@ -1405,6 +1405,9 @@
       }
       .phone-inspection-btn.primary { background: var(--accent-primary); color: #fff; font-size: 17px; }
       .phone-inspection-btn[hidden] { display: none !important; }
+      .phone-inspection-btn:disabled { cursor: default; opacity: .72; }
+      .phone-inspection-btn.is-spinning { animation: phoneInspectionSpin .8s linear infinite; }
+      @keyframes phoneInspectionSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
       .phone-inspection-body { flex: 1; min-height: 0; overflow-y: auto; background: var(--bg-primary); }
       .phone-inspection-picker, .phone-inspection-conversation-list {
         display: flex; flex-direction: column; gap: 8px; padding: 10px;
@@ -1434,6 +1437,7 @@
         margin: 4px 0 26px; font-size: 18px; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,.35);
       }
       .inspected-phone-owner-sub { display: block; margin-top: 3px; font-size: 11px; font-weight: 400; opacity: .86; }
+      .inspected-phone-generate-hint { margin: -18px 0 22px; font-size: 11px; opacity: .9; text-shadow: 0 1px 3px rgba(0,0,0,.35); }
       .inspected-phone-apps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px 14px; }
       .inspected-phone-app {
         min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px;
@@ -1449,6 +1453,8 @@
       }
       .phone-inspection-chat { display: flex; flex-direction: column; gap: 3px; min-height: 100%; padding: 10px; }
       .phone-inspection-chat .message { flex-shrink: 0; pointer-events: none; }
+      .phone-inspection-loading { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--text-tertiary); font-size: 12px; }
+      .phone-inspection-spinner { display: inline-flex; font-size: 26px; line-height: 1; animation: phoneInspectionSpin .8s linear infinite; }
       .phone-inspection-empty { padding: 28px 12px; color: var(--text-tertiary); text-align: center; font-size: 12px; }
       .phone-inspection-memos { display: flex; flex-direction: column; gap: 8px; padding: 10px; }
       .phone-inspection-memo {
@@ -26265,7 +26271,15 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         const titleElement = document.getElementById('phoneInspectionTitle');
         const refreshButton = document.getElementById('phoneInspectionRefresh');
         if (titleElement) titleElement.textContent = String(title || '查手机');
-        if (refreshButton) refreshButton.hidden = !options.showRefresh;
+        if (refreshButton) {
+          refreshButton.hidden = !options.showRefresh;
+          refreshButton.disabled = !!options.disabled;
+          refreshButton.classList.toggle('is-spinning', !!options.spinning);
+          if (options.title) {
+            refreshButton.title = String(options.title);
+            refreshButton.setAttribute('aria-label', String(options.title));
+          }
+        }
       }
 
       function openPhoneInspectionApp() {
@@ -26275,8 +26289,11 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         if (homeOverlay) homeOverlay.style.display = 'none';
         overlay.style.display = 'flex';
         overlay.setAttribute('aria-hidden', 'false');
-        state.phoneInspectionView = 'picker';
-        renderPhoneInspectionFriendPicker();
+        state.phoneInspectionTarget = '';
+        state.phoneInspectionResult = null;
+        state.phoneInspectionConversation = null;
+        state.phoneInspectionLoading = false;
+        renderPhoneInspectionHome(null);
       }
 
       function closePhoneInspection() {
@@ -26316,7 +26333,7 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
                 '<span class="phone-inspection-list-name">' + name + '</span>' +
                 '<span class="phone-inspection-list-meta">生成并查看对方的手机</span>' +
               '</span>';
-            item.addEventListener('click', () => requestPhoneInspection(name));
+            item.addEventListener('click', () => selectPhoneInspectionTarget(name));
             picker.appendChild(item);
           });
         }
@@ -26324,20 +26341,38 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         body.scrollTop = 0;
       }
 
-      function renderInspectedPhoneHome(result) {
+      function selectPhoneInspectionTarget(targetName) {
+        const target = String(targetName || '').trim();
+        if (!target) return;
+        state.phoneInspectionTarget = target;
+        state.phoneInspectionResult = null;
+        state.phoneInspectionConversation = null;
+        renderPhoneInspectionHome(null);
+      }
+
+      function renderPhoneInspectionHome(result = null) {
         const body = document.getElementById('phoneInspectionBody');
-        if (!body || !result) return;
+        if (!body) return;
+        const activeResult = result && typeof result === 'object' ? result : null;
+        const target = String(
+          (activeResult && activeResult.targetName) || state.phoneInspectionTarget || ''
+        ).trim();
         state.phoneInspectionView = 'phone-home';
-        setPhoneInspectionHeader(result.targetName + '的手机', { showRefresh: true });
+        setPhoneInspectionHeader(target ? target + '的手机' : '查手机', {
+          showRefresh: !!target,
+          title: activeResult ? '重新生成手机内容' : '生成手机内容'
+        });
         body.innerHTML = '';
         const home = document.createElement('div');
         home.className = 'inspected-phone-home';
         const owner = document.createElement('div');
         owner.className = 'inspected-phone-owner';
-        owner.textContent = result.targetName;
+        owner.textContent = target || '查手机';
         const subtitle = document.createElement('span');
         subtitle.className = 'inspected-phone-owner-sub';
-        subtitle.textContent = '手机桌面';
+        subtitle.textContent = activeResult
+          ? '手机桌面'
+          : (target ? '已选择手机主人' : '选择好友后查看对方手机');
         owner.appendChild(subtitle);
         const apps = document.createElement('div');
         apps.className = 'inspected-phone-apps';
@@ -26347,20 +26382,36 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         chatApp.innerHTML =
           '<span class="inspected-phone-app-icon">💬</span>' +
           '<span class="inspected-phone-app-label">好友列表</span>';
-        chatApp.addEventListener('click', () => renderPhoneInspectionConversationList(result));
+        chatApp.addEventListener('click', () => {
+          if (activeResult) renderPhoneInspectionConversationList(activeResult);
+          else renderPhoneInspectionFriendPicker();
+        });
         const memoApp = document.createElement('button');
         memoApp.type = 'button';
         memoApp.className = 'inspected-phone-app';
         memoApp.innerHTML =
           '<span class="inspected-phone-app-icon">📝</span>' +
           '<span class="inspected-phone-app-label">备忘录</span>';
-        memoApp.addEventListener('click', () => renderPhoneInspectionMemoList(result.memos, result));
+        memoApp.addEventListener('click', () => {
+          if (activeResult) renderPhoneInspectionMemoList(activeResult.memos, activeResult);
+          else renderPhoneInspectionMemoList([], null);
+        });
         apps.appendChild(chatApp);
         apps.appendChild(memoApp);
         home.appendChild(owner);
+        if (target && !activeResult) {
+          const hint = document.createElement('div');
+          hint.className = 'inspected-phone-generate-hint';
+          hint.textContent = '点击右上角 ↻ 生成手机内容';
+          home.appendChild(hint);
+        }
         home.appendChild(apps);
         body.appendChild(home);
         body.scrollTop = 0;
+      }
+
+      function renderInspectedPhoneHome(result) {
+        return renderPhoneInspectionHome(result);
       }
 
       function renderPhoneInspectionConversationList(result) {
@@ -26446,7 +26497,12 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         body.innerHTML = '';
         const list = document.createElement('div');
         list.className = 'phone-inspection-memos';
-        if (!Array.isArray(memos) || !memos.length) {
+        if ((!Array.isArray(memos) || !memos.length) && !result) {
+          const emptyMemo = document.createElement('div');
+          emptyMemo.className = 'phone-inspection-empty';
+          emptyMemo.textContent = '请先在好友列表选择手机主人，再点击右上角 ↻ 生成。';
+          list.appendChild(emptyMemo);
+        } else if (!Array.isArray(memos) || !memos.length) {
           list.innerHTML = '<div class="phone-inspection-empty">没有发现备忘录。</div>';
         } else {
           memos.forEach((memo, index) => {
@@ -26464,17 +26520,16 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         const result = state.phoneInspectionResult;
         switch (state.phoneInspectionView) {
           case 'conversation':
-            return result ? renderPhoneInspectionConversationList(result) : renderPhoneInspectionFriendPicker();
+            return result ? renderPhoneInspectionConversationList(result) : renderPhoneInspectionHome(null);
           case 'conversation-list':
           case 'memos':
-            return result ? renderInspectedPhoneHome(result) : renderPhoneInspectionFriendPicker();
+          case 'picker':
+          case 'error':
+            return renderPhoneInspectionHome(result);
           case 'phone-home':
-            return renderPhoneInspectionFriendPicker();
+            return closePhoneInspection();
           case 'loading':
             return;
-          case 'error':
-            return renderPhoneInspectionFriendPicker();
-          case 'picker':
           default:
             return closePhoneInspection();
         }
@@ -26584,11 +26639,17 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         state.phoneInspectionView = 'loading';
         state.phoneInspectionTarget = target;
         state.phoneInspectionLoading = true;
-        setPhoneInspectionHeader('正在查看' + target + '的手机');
+        setPhoneInspectionHeader('正在生成' + target + '的手机', {
+          showRefresh: true,
+          disabled: true,
+          spinning: true,
+          title: '正在生成手机内容'
+        });
         body.innerHTML = '<div class="phone-inspection-empty">正在请求手机内容...</div>';
         try {
           const context = [
             '现在执行“查手机”。根据角色设定、世界书、场景和聊天上下文，生成' + target + '手机里的内容。',
+            '本次被查手机的主人明确是【' + target + '】。<phone>内所有“手机主人”都只指【' + target + '】，不得换成{{user}}或其他角色。',
             '这不是回复现实用户的新消息，而是还原手机主人已经存在的聊天记录和备忘录。必须读取并利用之前的聊天内容、角色关系和当前剧情。',
             '严格只输出下面的XML式结构，不要解释，不要使用Markdown代码块：',
             '<查手机>',
@@ -26648,7 +26709,10 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         } catch (error) {
           console.error('查手机失败:', error);
           state.phoneInspectionView = 'error';
-          setPhoneInspectionHeader('查手机失败');
+          setPhoneInspectionHeader('查手机失败', {
+            showRefresh: true,
+            title: '重新生成手机内容'
+          });
           body.innerHTML = '<div class="phone-inspection-empty">查手机失败：' +
             String(error && error.message || error || '未知错误') + '</div>';
         } finally {
