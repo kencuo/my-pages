@@ -11428,6 +11428,67 @@ function applyUserAvatar(avatarElement) {
         },
       ];
 
+      function stripPhoneInspectionBlocks(raw) {
+        return String(raw == null ? '' : raw).replace(/<查手机>[\s\S]*?<\/查手机>/gi, '');
+      }
+
+      function extractPhoneInspectionBlock(raw) {
+        const matches = String(raw == null ? '' : raw).match(/<查手机>[\s\S]*?<\/查手机>/gi);
+        return matches && matches.length ? String(matches[matches.length - 1]).trim() : '';
+      }
+
+      function normalizePhoneInspectionBlock(rawText, targetName = '') {
+        const text = String(rawText || '').replace(/\r\n?/g, '\n').trim();
+        const extracted = extractPhoneInspectionBlock(text);
+        if (extracted) return extracted;
+        const target = String(targetName || '角色').trim() || '角色';
+        if (!text) return `<查手机>\n[${target}]\n</查手机>`;
+        if (/<phone>[\s\S]*?<\/phone>/i.test(text)) {
+          return `<查手机>\n[${target}]\n${text}\n</查手机>`;
+        }
+        return `<查手机>\n[${target}]\n<phone>\n${text}\n</phone>\n</查手机>`;
+      }
+
+      function getPhoneInspectionTarget(block, fallback = '') {
+        const rootMatch = String(block || '').match(/<查手机>([\s\S]*?)<\/查手机>/i);
+        const root = rootMatch ? rootMatch[1] : String(block || '');
+        const targetMatch = root.match(/^\s*\[([^\]\r\n]+)\]/m);
+        return String(fallback || (targetMatch ? targetMatch[1] : '') || '角色').trim() || '角色';
+      }
+
+      function upsertPhoneInspectionIntoShoujiMessage(rawMessage, phoneBlock) {
+        const msg = ensureShoujiWrapper(rawMessage);
+        const normalizedBlock = normalizePhoneInspectionBlock(phoneBlock, getPhoneInspectionTarget(phoneBlock));
+        return msg.replace(/<shouji>([\s\S]*?)<\/shouji>/i, (_match, inner) => {
+          const body = stripPhoneInspectionBlocks(inner).trim();
+          const merged = [body, normalizedBlock].filter(Boolean).join('\n\n');
+          return `<shouji>\n${merged}\n</shouji>`;
+        });
+      }
+
+      async function persistPhoneInspectionBlock(phoneBlock) {
+        const messageId = ensureCurrentMsgId();
+        if (messageId == null) return false;
+        const current = getChatMessageText(messageId, '<shouji>\n</shouji>');
+        const updated = upsertPhoneInspectionIntoShoujiMessage(current, phoneBlock);
+        return setChatMessageText(updated, messageId, { refresh: 'none' });
+      }
+
+      function loadStoredPhoneInspection() {
+        const messageId = ensureCurrentMsgId();
+        if (messageId == null) return null;
+        const raw = getChatMessageText(messageId, '');
+        const block = extractPhoneInspectionBlock(raw);
+        if (!block) return null;
+        try {
+          const target = getPhoneInspectionTarget(block);
+          return { block, parsed: parsePhoneInspectionResult(block, target) };
+        } catch (error) {
+          console.warn('已保存的查手机内容无法解析:', error);
+          return null;
+        }
+      }
+
       function parseShoujiLog(text) {
         // 作者 ctrl 不许偷ado 喵喵喵喵
         const match = text.match(/<shouji>([\s\S]*?)<\/shouji>/);
@@ -11437,7 +11498,7 @@ function applyUserAvatar(avatarElement) {
         }
         const raw = match[1].trim();
         // 兼容：<shouji> 里可能混入 <private> / <pyq> 等结构化块（同层朋友圈/多会话）
-        let cleaned = raw;
+        let cleaned = stripPhoneInspectionBlocks(raw);
         cleaned = cleaned.replace(/<pyq>[\s\S]*?<\/pyq>/g, '');
         cleaned = cleaned.replace(/<forum>[\s\S]*?<\/foru?m>/gi, '');
         cleaned = cleaned.replace(/<diary_store>[\s\S]*?<\/diary_store>/gi, '');
@@ -11535,7 +11596,7 @@ function applyUserAvatar(avatarElement) {
       }
 
       function parseAiStructuredMessages(rawText) {
-        const normalized = normalizeAiStructuredOutput(rawText);
+        const normalized = normalizeAiStructuredOutput(stripPhoneInspectionBlocks(rawText));
         if (!normalized) return [];
 
         const contentOnly = normalized
@@ -11579,7 +11640,7 @@ function applyUserAvatar(avatarElement) {
       // ==================== MULTI-PRIVATE (<private>) SUPPORT ====================
       // 解析 <shouji> 内的多个 <private> 块，每个块代表一个单独的私聊会话
       function parsePrivateConversationsFromShouji(text) {
-        const normalized = normalizeAiStructuredOutput(text);
+        const normalized = normalizeAiStructuredOutput(stripPhoneInspectionBlocks(text));
         const shoujiMatch = normalized && String(normalized).match(/<shouji>([\s\S]*?)<\/shouji>/i);
         if (!shoujiMatch) return [];
         const inner = shoujiMatch[1];
@@ -11615,7 +11676,7 @@ function applyUserAvatar(avatarElement) {
       }
 
       function parseGroupConversationsFromQunliao(text) {
-        const raw = text == null ? '' : String(text);
+        const raw = stripPhoneInspectionBlocks(text == null ? '' : String(text));
         const qunliaoMatch = raw.match(/<qunliao>([\s\S]*?)<\/qunliao>/);
         const shoujiMatch = qunliaoMatch ? null : raw.match(/<shouji>([\s\S]*?)<\/shouji>/);
         const inner = qunliaoMatch ? qunliaoMatch[1] : (shoujiMatch ? shoujiMatch[1] : raw);
@@ -17309,7 +17370,7 @@ function applyUserAvatar(avatarElement) {
       }
 
       function containsStructuredConversationContent(raw) {
-        const text = String(raw || '');
+        const text = stripPhoneInspectionBlocks(raw);
         if (!text.trim()) return false;
         if (/<\s*private\b/i.test(text) || /<\s*qunliao\b/i.test(text) || /<\s*group\b/i.test(text)) return true;
         if (/【和.+?的聊天】/.test(text) && /(?:^|\n)\s*(?:\[[^\n[\]]+\|\d{2}:\d{2}\]|<[^<>\n]+\|\d{2}:\d{2}>)\s*(?:\n|$)/m.test(text)) return true;
@@ -17317,8 +17378,9 @@ function applyUserAvatar(avatarElement) {
       }
 
       function getStructuredMessageScore(raw) {
-        const text = String(raw || '');
-        if (!text.trim()) return 0;
+        const text = stripPhoneInspectionBlocks(raw);
+        const meaningfulText = text.replace(/<\/?\s*shouji\b[^>]*>/gi, '').trim();
+        if (!meaningfulText) return 0;
         let score = 0;
         if (/<\s*shouji\b/i.test(text)) score += 10;
         if (/<\s*private\b/i.test(text)) score += 100;
@@ -17805,6 +17867,11 @@ function applyUserAvatar(avatarElement) {
         const roleGroups = String(roleGroupText || '').trim();
         return msg.replace(/<shouji>([\s\S]*?)<\/shouji>/, (_m, inner) => {
           let body = String(inner || '');
+          let phoneInspection = '';
+          body = body.replace(/<查手机>[\s\S]*?<\/查手机>/gi, block => {
+            phoneInspection += (phoneInspection ? '\n\n' : '') + String(block || '').trim();
+            return '';
+          });
           if (privateBlocks) {
             body = body.replace(/<private>[\s\S]*?<\/private>/g, '');
           }
@@ -17816,7 +17883,7 @@ function applyUserAvatar(avatarElement) {
           }
           body = body.replace(/^\s*同层手机.*$/gm, '');
           body = body.trim();
-          const merged = [privateBlocks, qunliao, roleGroups, body].filter(Boolean).join('\n\n');
+          const merged = [privateBlocks, qunliao, roleGroups, body, phoneInspection].filter(Boolean).join('\n\n');
           return `<shouji>\n${merged}\n</shouji>`;
         });
       }
@@ -26264,7 +26331,7 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         const memos = [...memoRoot.matchAll(/<勿忘>([\s\S]*?)<\/勿忘>/gi)]
           .map(match => String(match[1] || '').trim())
           .filter(Boolean);
-        return { targetName: String(targetName || '').trim() || '角色', conversations, memos };
+        return { targetName: getPhoneInspectionTarget(raw, targetName), conversations, memos };
       }
 
       function setPhoneInspectionHeader(title, options = {}) {
@@ -26291,9 +26358,18 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         overlay.setAttribute('aria-hidden', 'false');
         state.phoneInspectionTarget = '';
         state.phoneInspectionResult = null;
+        state.phoneInspectionRaw = '';
         state.phoneInspectionConversation = null;
         state.phoneInspectionLoading = false;
-        renderPhoneInspectionHome(null);
+        const stored = loadStoredPhoneInspection();
+        if (stored) {
+          state.phoneInspectionRaw = stored.block;
+          state.phoneInspectionTarget = stored.parsed.targetName;
+          state.phoneInspectionResult = stored.parsed;
+          renderPhoneInspectionHome(stored.parsed);
+        } else {
+          renderPhoneInspectionHome(null);
+        }
       }
 
       function closePhoneInspection() {
@@ -26346,6 +26422,7 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         if (!target) return;
         state.phoneInspectionTarget = target;
         state.phoneInspectionResult = null;
+        state.phoneInspectionRaw = '';
         state.phoneInspectionConversation = null;
         renderPhoneInspectionHome(null);
       }
@@ -26360,7 +26437,7 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         state.phoneInspectionView = 'phone-home';
         setPhoneInspectionHeader(target ? target + '的手机' : '查手机', {
           showRefresh: !!target,
-          title: activeResult ? '重新生成手机内容' : '生成手机内容'
+          title: activeResult ? '重新生成本轮查手机' : '生成本轮查手机'
         });
         body.innerHTML = '';
         const home = document.createElement('div');
@@ -26703,15 +26780,21 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
           };
           const stream = await generateraw(requestData);
           const raw = await consumeTextStream(stream);
-          const parsed = parsePhoneInspectionResult(raw, target);
+          const phoneBlock = normalizePhoneInspectionBlock(raw, target);
+          const parsed = parsePhoneInspectionResult(phoneBlock, target);
+          const persisted = await persistPhoneInspectionBlock(phoneBlock);
+          state.phoneInspectionRaw = phoneBlock;
           state.phoneInspectionResult = parsed;
           renderInspectedPhoneHome(parsed);
+          if (!persisted) {
+            showToast('查手机已生成，但未能写入当前 chatMessage', 'warning');
+          }
         } catch (error) {
           console.error('查手机失败:', error);
           state.phoneInspectionView = 'error';
           setPhoneInspectionHeader('查手机失败', {
             showRefresh: true,
-            title: '重新生成手机内容'
+            title: '重新生成本轮查手机'
           });
           body.innerHTML = '<div class="phone-inspection-empty">查手机失败：' +
             String(error && error.message || error || '未知错误') + '</div>';
