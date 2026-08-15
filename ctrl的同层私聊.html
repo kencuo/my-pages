@@ -1438,6 +1438,13 @@
       }
       .inspected-phone-owner-sub { display: block; margin-top: 3px; font-size: 11px; font-weight: 400; opacity: .86; }
       .inspected-phone-generate-hint { margin: -18px 0 22px; font-size: 11px; opacity: .9; text-shadow: 0 1px 3px rgba(0,0,0,.35); }
+      .inspected-phone-generate-action {
+        align-self: flex-start; min-height: 32px; margin: -17px 0 22px; padding: 6px 10px;
+        border: 1px solid rgba(255,255,255,.5); border-radius: 8px;
+        background: rgba(20,25,32,.72); color: #fff; cursor: pointer;
+        font-size: 12px; font-weight: 600; line-height: 1.2;
+      }
+      .inspected-phone-generate-action:hover { background: rgba(20,25,32,.88); }
       .inspected-phone-apps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px 14px; }
       .inspected-phone-app {
         min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px;
@@ -11432,9 +11439,19 @@ function applyUserAvatar(avatarElement) {
         return String(raw == null ? '' : raw).replace(/<查手机>[\s\S]*?<\/查手机>/gi, '');
       }
 
-      function extractPhoneInspectionBlock(raw) {
+      function extractPhoneInspectionBlocks(raw) {
         const matches = String(raw == null ? '' : raw).match(/<查手机>[\s\S]*?<\/查手机>/gi);
-        return matches && matches.length ? String(matches[matches.length - 1]).trim() : '';
+        return matches ? matches.map(block => String(block || '').trim()).filter(Boolean) : [];
+      }
+
+      function extractPhoneInspectionBlock(raw, targetName = '') {
+        const blocks = extractPhoneInspectionBlocks(raw);
+        const target = String(targetName || '').trim();
+        if (!target) return blocks.length ? blocks[blocks.length - 1] : '';
+        for (let index = blocks.length - 1; index >= 0; index -= 1) {
+          if (getPhoneInspectionTarget(blocks[index]) === target) return blocks[index];
+        }
+        return '';
       }
 
       function normalizePhoneInspectionBlock(rawText, targetName = '') {
@@ -11459,9 +11476,12 @@ function applyUserAvatar(avatarElement) {
       function upsertPhoneInspectionIntoShoujiMessage(rawMessage, phoneBlock) {
         const msg = ensureShoujiWrapper(rawMessage);
         const normalizedBlock = normalizePhoneInspectionBlock(phoneBlock, getPhoneInspectionTarget(phoneBlock));
+        const target = getPhoneInspectionTarget(normalizedBlock);
         return msg.replace(/<shouji>([\s\S]*?)<\/shouji>/i, (_match, inner) => {
           const body = stripPhoneInspectionBlocks(inner).trim();
-          const merged = [body, normalizedBlock].filter(Boolean).join('\n\n');
+          const otherTargets = extractPhoneInspectionBlocks(inner)
+            .filter(block => getPhoneInspectionTarget(block) !== target);
+          const merged = [body, ...otherTargets, normalizedBlock].filter(Boolean).join('\n\n');
           return `<shouji>\n${merged}\n</shouji>`;
         });
       }
@@ -11474,19 +11494,50 @@ function applyUserAvatar(avatarElement) {
         return setChatMessageText(updated, messageId, { refresh: 'none' });
       }
 
-      function loadStoredPhoneInspection() {
-        const messageId = ensureCurrentMsgId();
-        if (messageId == null) return null;
-        const raw = getChatMessageText(messageId, '');
-        const block = extractPhoneInspectionBlock(raw);
-        if (!block) return null;
+      function getStoredPhoneInspections() {
+        const records = [];
+        const seen = new Set();
+        const appendFromMessage = (rawMessage, messageId = '') => {
+          extractPhoneInspectionBlocks(rawMessage).forEach((block, blockIndex) => {
+            const signature = String(messageId) + ':' + blockIndex + ':' + block;
+            if (seen.has(signature)) return;
+            seen.add(signature);
+            try {
+              const target = getPhoneInspectionTarget(block);
+              records.push({
+                block,
+                targetName: target,
+                messageId,
+                parsed: parsePhoneInspectionResult(block, target)
+              });
+            } catch (error) {
+              console.warn('已保存的查手机内容无法解析:', error);
+            }
+          });
+        };
+
         try {
-          const target = getPhoneInspectionTarget(block);
-          return { block, parsed: parsePhoneInspectionResult(block, target) };
-        } catch (error) {
-          console.warn('已保存的查手机内容无法解析:', error);
-          return null;
+          const context = getSillyContextSafe();
+          const chat = Array.isArray(context && context.chat) ? context.chat : [];
+          chat.forEach((entry, index) => {
+            appendFromMessage(extractRawMessageText(entry), extractMessageId(entry, index));
+          });
+        } catch (_) {}
+
+        const currentMessageId = ensureCurrentMsgId();
+        if (currentMessageId != null) {
+          appendFromMessage(getChatMessageText(currentMessageId, ''), currentMessageId);
         }
+        return records;
+      }
+
+      function loadStoredPhoneInspection(targetName = '') {
+        const target = String(targetName || '').trim();
+        const records = getStoredPhoneInspections();
+        for (let index = records.length - 1; index >= 0; index -= 1) {
+          if (!target || records[index].targetName === target) return records[index];
+        }
+        return null;
       }
 
       function parseShoujiLog(text) {
@@ -26361,15 +26412,7 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         state.phoneInspectionRaw = '';
         state.phoneInspectionConversation = null;
         state.phoneInspectionLoading = false;
-        const stored = loadStoredPhoneInspection();
-        if (stored) {
-          state.phoneInspectionRaw = stored.block;
-          state.phoneInspectionTarget = stored.parsed.targetName;
-          state.phoneInspectionResult = stored.parsed;
-          renderPhoneInspectionHome(stored.parsed);
-        } else {
-          renderPhoneInspectionHome(null);
-        }
+        renderPhoneInspectionFriendPicker();
       }
 
       function closePhoneInspection() {
@@ -26389,10 +26432,17 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         state.phoneInspectionView = 'picker';
         setPhoneInspectionHeader('选择要查看的好友');
         body.innerHTML = '';
-        const list = mergeFriendEntriesWithPrivateConversations(
+        const privateList = mergeFriendEntriesWithPrivateConversations(
           loadFriendsList(),
           getPrivateConversations()
         ).filter(friend => String(friend && friend.name || '').trim());
+        const groupList = (Array.isArray(getGroupsList()) ? getGroupsList() : [])
+          .map(group => ({ ...(group || {}), name: group && group.name ? group.name : '' }))
+          .filter(group => String(group.name || '').trim());
+        const list = mergeFriendEntriesWithPrivateConversations(privateList, groupList);
+        const storedTargets = new Set(
+          getStoredPhoneInspections().map(record => String(record && record.targetName || '').trim()).filter(Boolean)
+        );
         const picker = document.createElement('div');
         picker.className = 'phone-inspection-picker';
         if (!list.length) {
@@ -26409,6 +26459,10 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
                 '<span class="phone-inspection-list-name">' + name + '</span>' +
                 '<span class="phone-inspection-list-meta">生成并查看对方的手机</span>' +
               '</span>';
+            const meta = item.querySelector('.phone-inspection-list-meta');
+            if (meta) meta.textContent = storedTargets.has(name)
+              ? '已有记录 · 点击查看'
+              : '尚未生成 · 点击进入';
             item.addEventListener('click', () => selectPhoneInspectionTarget(name));
             picker.appendChild(item);
           });
@@ -26424,7 +26478,14 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         state.phoneInspectionResult = null;
         state.phoneInspectionRaw = '';
         state.phoneInspectionConversation = null;
-        renderPhoneInspectionHome(null);
+        const stored = loadStoredPhoneInspection(target);
+        if (stored) {
+          state.phoneInspectionRaw = stored.block;
+          state.phoneInspectionResult = stored.parsed;
+          renderPhoneInspectionHome(stored.parsed);
+        } else {
+          renderPhoneInspectionHome(null);
+        }
       }
 
       function renderPhoneInspectionHome(result = null) {
@@ -26437,7 +26498,7 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         state.phoneInspectionView = 'phone-home';
         setPhoneInspectionHeader(target ? target + '的手机' : '查手机', {
           showRefresh: !!target,
-          title: activeResult ? '重新生成本轮查手机' : '生成本轮查手机'
+          title: activeResult ? '继续生成新的手机内容' : '生成手机内容'
         });
         body.innerHTML = '';
         const home = document.createElement('div');
@@ -26476,11 +26537,13 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         apps.appendChild(chatApp);
         apps.appendChild(memoApp);
         home.appendChild(owner);
-        if (target && !activeResult) {
-          const hint = document.createElement('div');
-          hint.className = 'inspected-phone-generate-hint';
-          hint.textContent = '点击右上角 ↻ 生成手机内容';
-          home.appendChild(hint);
+        if (target) {
+          const generateButton = document.createElement('button');
+          generateButton.type = 'button';
+          generateButton.className = 'inspected-phone-generate-action';
+          generateButton.textContent = activeResult ? '↻ 继续生成新的内容' : '↻ 生成手机内容';
+          generateButton.addEventListener('click', () => requestPhoneInspection(target));
+          home.appendChild(generateButton);
         }
         home.appendChild(apps);
         body.appendChild(home);
@@ -26600,10 +26663,11 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
             return result ? renderPhoneInspectionConversationList(result) : renderPhoneInspectionHome(null);
           case 'conversation-list':
           case 'memos':
-          case 'picker':
           case 'error':
             return renderPhoneInspectionHome(result);
           case 'phone-home':
+            return renderPhoneInspectionFriendPicker();
+          case 'picker':
             return closePhoneInspection();
           case 'loading':
             return;
@@ -26724,10 +26788,24 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         });
         body.innerHTML = '<div class="phone-inspection-empty">正在请求手机内容...</div>';
         try {
+          const previousInspection = state.phoneInspectionRaw &&
+            getPhoneInspectionTarget(state.phoneInspectionRaw) === target
+            ? { block: state.phoneInspectionRaw }
+            : loadStoredPhoneInspection(target);
+          const continuationInstruction = previousInspection && previousInspection.block
+            ? [
+                '这是一次继续查看。下面是此前保存的手机内容，仅作为时间、关系与事件上下文：',
+                '<previous_phone_inspection>',
+                previousInspection.block,
+                '</previous_phone_inspection>',
+                '请生成时间和事件更晚的新内容，延续已有关系与剧情，不要原样重复旧记录。输出仍须是一个完整、独立的新<查手机>块。'
+              ].join('\n')
+            : '此前没有这个对象的查手机记录，请生成第一份完整手机内容。';
           const context = [
             '现在执行“查手机”。根据角色设定、世界书、场景和聊天上下文，生成' + target + '手机里的内容。',
             '本次被查手机的主人明确是【' + target + '】。<phone>内所有“手机主人”都只指【' + target + '】，不得换成{{user}}或其他角色。',
             '这不是回复现实用户的新消息，而是还原手机主人已经存在的聊天记录和备忘录。必须读取并利用之前的聊天内容、角色关系和当前剧情。',
+            continuationInstruction,
             '严格只输出下面的XML式结构，不要解释，不要使用Markdown代码块：',
             '<查手机>',
             '[' + target + ']',
@@ -26794,7 +26872,7 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
           state.phoneInspectionView = 'error';
           setPhoneInspectionHeader('查手机失败', {
             showRefresh: true,
-            title: '重新生成本轮查手机'
+            title: '重新尝试生成手机内容'
           });
           body.innerHTML = '<div class="phone-inspection-empty">查手机失败：' +
             String(error && error.message || error || '未知错误') + '</div>';
