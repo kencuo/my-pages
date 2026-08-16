@@ -1438,13 +1438,19 @@
       }
       .inspected-phone-owner-sub { display: block; margin-top: 3px; font-size: 11px; font-weight: 400; opacity: .86; }
       .inspected-phone-generate-hint { margin: -18px 0 22px; font-size: 11px; opacity: .9; text-shadow: 0 1px 3px rgba(0,0,0,.35); }
-      .inspected-phone-generate-action {
-        align-self: flex-start; min-height: 32px; margin: -17px 0 22px; padding: 6px 10px;
+      .inspected-phone-action-row {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: -17px 0 22px;
+      }
+      .inspected-phone-generate-action,
+      .inspected-phone-regenerate-action {
+        min-height: 32px; padding: 6px 10px;
         border: 1px solid rgba(255,255,255,.5); border-radius: 8px;
         background: rgba(20,25,32,.72); color: #fff; cursor: pointer;
         font-size: 12px; font-weight: 600; line-height: 1.2;
       }
-      .inspected-phone-generate-action:hover { background: rgba(20,25,32,.88); }
+      .inspected-phone-regenerate-action { background: rgba(20,25,32,.46); font-weight: 500; }
+      .inspected-phone-generate-action:hover,
+      .inspected-phone-regenerate-action:hover { background: rgba(20,25,32,.88); }
       .inspected-phone-apps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px 14px; }
       .inspected-phone-app {
         min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px;
@@ -11479,18 +11485,37 @@ function applyUserAvatar(avatarElement) {
         const target = getPhoneInspectionTarget(normalizedBlock);
         return msg.replace(/<shouji>([\s\S]*?)<\/shouji>/i, (_match, inner) => {
           const body = stripPhoneInspectionBlocks(inner).trim();
-          const otherTargets = extractPhoneInspectionBlocks(inner)
-            .filter(block => getPhoneInspectionTarget(block) !== target);
-          const merged = [body, ...otherTargets, normalizedBlock].filter(Boolean).join('\n\n');
+          const storedBlocks = extractPhoneInspectionBlocks(inner);
+          let replaced = false;
+          for (let index = storedBlocks.length - 1; index >= 0; index -= 1) {
+            if (getPhoneInspectionTarget(storedBlocks[index]) !== target) continue;
+            storedBlocks[index] = normalizedBlock;
+            replaced = true;
+            break;
+          }
+          if (!replaced) storedBlocks.push(normalizedBlock);
+          const merged = [body, ...storedBlocks].filter(Boolean).join('\n\n');
           return `<shouji>\n${merged}\n</shouji>`;
         });
       }
 
-      async function persistPhoneInspectionBlock(phoneBlock) {
+      function appendPhoneInspectionIntoShoujiMessage(rawMessage, phoneBlock) {
+        const msg = ensureShoujiWrapper(rawMessage);
+        const normalizedBlock = normalizePhoneInspectionBlock(phoneBlock, getPhoneInspectionTarget(phoneBlock));
+        return msg.replace(/<shouji>([\s\S]*?)<\/shouji>/i, (_match, inner) => {
+          const body = String(inner || '').trim();
+          const merged = [body, normalizedBlock].filter(Boolean).join('\n\n');
+          return `<shouji>\n${merged}\n</shouji>`;
+        });
+      }
+
+      async function persistPhoneInspectionBlock(phoneBlock, options = {}) {
         const messageId = ensureCurrentMsgId();
         if (messageId == null) return false;
         const current = getChatMessageText(messageId, '<shouji>\n</shouji>');
-        const updated = upsertPhoneInspectionIntoShoujiMessage(current, phoneBlock);
+        const updated = options && options.append
+          ? appendPhoneInspectionIntoShoujiMessage(current, phoneBlock)
+          : upsertPhoneInspectionIntoShoujiMessage(current, phoneBlock);
         return setChatMessageText(updated, messageId, { refresh: 'none' });
       }
 
@@ -11499,7 +11524,7 @@ function applyUserAvatar(avatarElement) {
         const seen = new Set();
         const appendFromMessage = (rawMessage, messageId = '') => {
           extractPhoneInspectionBlocks(rawMessage).forEach((block, blockIndex) => {
-            const signature = String(messageId) + ':' + blockIndex + ':' + block;
+            const signature = block;
             if (seen.has(signature)) return;
             seen.add(signature);
             try {
@@ -11534,8 +11559,27 @@ function applyUserAvatar(avatarElement) {
       function loadStoredPhoneInspection(targetName = '') {
         const target = String(targetName || '').trim();
         const records = getStoredPhoneInspections();
-        for (let index = records.length - 1; index >= 0; index -= 1) {
-          if (!target || records[index].targetName === target) return records[index];
+        const matching = records.filter(record => !target || record.targetName === target);
+        if (matching.length) {
+          const latest = matching[matching.length - 1];
+          const conversations = [];
+          const conversationIndex = new Map();
+          const memos = [];
+          matching.forEach(record => {
+            (record.parsed.conversations || []).forEach(conversation => {
+              const key = String(conversation.type || 'private') + ':' + String(conversation.name || '');
+              if (conversationIndex.has(key)) {
+                const index = conversationIndex.get(key);
+                conversations[index].messages = conversations[index].messages.concat(conversation.messages || []);
+              } else {
+                conversationIndex.set(key, conversations.length);
+                conversations.push({ ...conversation, messages: [...(conversation.messages || [])] });
+              }
+            });
+            memos.push(...(record.parsed.memos || []));
+          });
+          const parsed = { targetName: latest.targetName, conversations, memos };
+          return { ...latest, parsed, records: matching };
         }
         return null;
       }
@@ -26498,7 +26542,7 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         state.phoneInspectionView = 'phone-home';
         setPhoneInspectionHeader(target ? target + '的手机' : '查手机', {
           showRefresh: !!target,
-          title: activeResult ? '继续生成新的手机内容' : '生成手机内容'
+          title: activeResult ? '重新生成本轮查手机' : '生成手机内容'
         });
         body.innerHTML = '';
         const home = document.createElement('div');
@@ -26538,12 +26582,23 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         apps.appendChild(memoApp);
         home.appendChild(owner);
         if (target) {
+          const actionRow = document.createElement('div');
+          actionRow.className = 'inspected-phone-action-row';
           const generateButton = document.createElement('button');
           generateButton.type = 'button';
           generateButton.className = 'inspected-phone-generate-action';
           generateButton.textContent = activeResult ? '↻ 继续生成新的内容' : '↻ 生成手机内容';
-          generateButton.addEventListener('click', () => requestPhoneInspection(target));
-          home.appendChild(generateButton);
+          generateButton.addEventListener('click', () => requestPhoneInspection(target, { append: !!activeResult }));
+          actionRow.appendChild(generateButton);
+          if (activeResult) {
+            const regenerateButton = document.createElement('button');
+            regenerateButton.type = 'button';
+            regenerateButton.className = 'inspected-phone-regenerate-action';
+            regenerateButton.textContent = '重新生成本轮';
+            regenerateButton.addEventListener('click', () => requestPhoneInspection(target, { append: false, regenerate: true }));
+            actionRow.appendChild(regenerateButton);
+          }
+          home.appendChild(actionRow);
         }
         home.appendChild(apps);
         body.appendChild(home);
@@ -26768,8 +26823,10 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
 - private 与 multi 内只能出现会话标题、群成员行和上述合法消息行；外层仍必须完整输出查手机要求的 XML 式标签。
 - 每条消息的括号、尖括号、竖线、字段顺序和时间都必须准确。`;
 
-      async function requestPhoneInspection(targetName) {
+      async function requestPhoneInspection(targetName, options = {}) {
         const target = String(targetName || '').trim();
+        const continuation = !!(options && options.append);
+        const regenerate = !!(options && options.regenerate);
         if (!target || state.phoneInspectionLoading) return;
         if (typeof generateraw !== 'function' || typeof NATIVE_GENERATE_RAW !== 'function') {
           showToast('当前环境没有可用的 generateRaw', 'error');
@@ -26788,19 +26845,22 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         });
         body.innerHTML = '<div class="phone-inspection-empty">正在请求手机内容...</div>';
         try {
-          const previousInspection = state.phoneInspectionRaw &&
+          const previousInspection = continuation && state.phoneInspectionRaw &&
             getPhoneInspectionTarget(state.phoneInspectionRaw) === target
             ? { block: state.phoneInspectionRaw }
-            : loadStoredPhoneInspection(target);
-          const continuationInstruction = previousInspection && previousInspection.block
-            ? [
+            : (continuation ? loadStoredPhoneInspection(target) : null);
+          const continuationInstruction = continuation
+            ? (previousInspection && previousInspection.block ? [
                 '这是一次继续查看。下面是此前保存的手机内容，仅作为时间、关系与事件上下文：',
                 '<previous_phone_inspection>',
                 previousInspection.block,
                 '</previous_phone_inspection>',
                 '请生成时间和事件更晚的新内容，延续已有关系与剧情，不要原样重复旧记录。输出仍须是一个完整、独立的新<查手机>块。'
               ].join('\n')
-            : '此前没有这个对象的查手机记录，请生成第一份完整手机内容。';
+              : '此前没有这个对象的查手机记录，请生成第一份完整手机内容。')
+            : (regenerate
+                ? '这是重新生成本轮查手机内容，请重做最新一次结果，不要把它当作时间向后推进的续写。'
+                : '此前没有这个对象的查手机记录，请生成第一份完整手机内容。');
           const context = [
             '现在执行“查手机”。根据角色设定、世界书、场景和聊天上下文，生成' + target + '手机里的内容。',
             '本次被查手机的主人明确是【' + target + '】。<phone>内所有“手机主人”都只指【' + target + '】，不得换成{{user}}或其他角色。',
@@ -26860,10 +26920,12 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
           const raw = await consumeTextStream(stream);
           const phoneBlock = normalizePhoneInspectionBlock(raw, target);
           const parsed = parsePhoneInspectionResult(phoneBlock, target);
-          const persisted = await persistPhoneInspectionBlock(phoneBlock);
+          const persisted = await persistPhoneInspectionBlock(phoneBlock, { append: continuation });
           state.phoneInspectionRaw = phoneBlock;
-          state.phoneInspectionResult = parsed;
-          renderInspectedPhoneHome(parsed);
+          const storedAfter = persisted ? loadStoredPhoneInspection(target) : null;
+          const displayResult = storedAfter ? storedAfter.parsed : parsed;
+          state.phoneInspectionResult = displayResult;
+          renderInspectedPhoneHome(displayResult);
           if (!persisted) {
             showToast('查手机已生成，但未能写入当前 chatMessage', 'warning');
           }
@@ -27423,7 +27485,10 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         if (backButton) backButton.addEventListener('click', handlePhoneInspectionBack);
         if (refreshButton) refreshButton.addEventListener('click', () => {
           if (state.phoneInspectionTarget && !state.phoneInspectionLoading) {
-            requestPhoneInspection(state.phoneInspectionTarget);
+            requestPhoneInspection(state.phoneInspectionTarget, {
+              append: false,
+              regenerate: !!state.phoneInspectionResult
+            });
           }
         });
       })();
