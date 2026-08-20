@@ -5586,6 +5586,204 @@
         padding: 0;
         margin: 0;
       }
+
+      /* 紧凑支付卡片：外层不再继承全局大气泡的宽高和背景 */
+      .message-content.wechat-transfer,
+      .message-content.wechat-receive,
+      .message-content.wechat-refund,
+      .message-content.wechat-redpacket,
+      .message-content.wechat-claimed-redpacket {
+        display: block !important;
+        width: fit-content !important;
+        max-width: min(220px, 78vw) !important;
+        min-width: 0 !important;
+        padding: 0 !important;
+        margin: 2px 0 1px !important;
+        background: transparent !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        transform: none !important;
+        backdrop-filter: none !important;
+        overflow: visible !important;
+      }
+
+      .message-content.wechat-transfer .wechat-card,
+      .message-content.wechat-receive .wechat-card,
+      .message-content.wechat-refund .wechat-card,
+      .message-content.wechat-claimed-redpacket .wechat-card {
+        display: block;
+        box-sizing: border-box;
+        width: 184px;
+        max-width: 100%;
+        padding: 9px 10px;
+        margin: 0;
+        border: 1px solid #eadfce;
+        border-radius: 10px;
+        background: #fffdf9;
+        color: #4a433b;
+        box-shadow: 0 2px 7px rgba(83, 67, 48, 0.11);
+      }
+
+      .message-content.wechat-receive .wechat-card,
+      .message-content.wechat-refund .wechat-card {
+        width: 138px;
+      }
+
+      .message-content.wechat-claimed-redpacket .wechat-card {
+        width: 166px;
+      }
+
+      .message-content.wechat-transfer .wechat-card-header,
+      .message-content.wechat-receive .wechat-card-header,
+      .message-content.wechat-refund .wechat-card-header,
+      .message-content.wechat-claimed-redpacket .wechat-card-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 30px;
+      }
+
+      .message-content.wechat-transfer .transfer-icon,
+      .message-content.wechat-receive .transfer-icon,
+      .message-content.wechat-refund .transfer-icon,
+      .message-content.wechat-claimed-redpacket .transfer-icon {
+        width: 30px;
+        height: 30px;
+        flex: 0 0 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        font-size: 17px;
+        background: #fff0d6;
+        filter: none;
+      }
+
+      .message-content.wechat-receive .transfer-icon {
+        background: #e5f5e9;
+      }
+
+      .message-content.wechat-refund .transfer-icon {
+        background: #e9eff8;
+      }
+
+      .message-content.wechat-claimed-redpacket .transfer-icon {
+        background: #ffe7df;
+      }
+
+      .message-content.wechat-transfer .transfer-info,
+      .message-content.wechat-receive .transfer-info,
+      .message-content.wechat-refund .transfer-info,
+      .message-content.wechat-claimed-redpacket .transfer-info {
+        min-width: 0;
+      }
+
+      .message-content.wechat-transfer .transfer-title,
+      .message-content.wechat-receive .transfer-title,
+      .message-content.wechat-refund .transfer-title,
+      .message-content.wechat-claimed-redpacket .transfer-title {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.25;
+        color: #756b60;
+      }
+
+      .message-content.wechat-transfer .transfer-amount,
+      .message-content.wechat-claimed-redpacket .transfer-amount {
+        margin-top: 2px;
+        font-size: 18px;
+        line-height: 1.1;
+        color: #c87522;
+      }
+
+      .message-content.wechat-transfer .transfer-target,
+      .message-content.wechat-redpacket .redpacket-target {
+        margin-top: 2px;
+        font-size: 10px;
+        line-height: 1.2;
+        color: #9a9085;
+      }
+
+      .message-content.wechat-transfer .wechat-card-footer {
+        margin: 7px -2px 0;
+        padding-top: 6px;
+        border-top: 1px solid #f0e8dc;
+        font-size: 10px;
+        line-height: 1.2;
+        color: #b39b7d;
+        text-align: center;
+      }
+
+      .message-content.wechat-redpacket .wechat-redpacket-card {
+        box-sizing: border-box;
+        width: 190px;
+        max-width: 100%;
+        padding: 10px;
+        margin: 0;
+        border: 1px solid #efb8ad;
+        border-radius: 10px;
+        background: #fff5f2;
+        color: #8e4039;
+        box-shadow: 0 2px 7px rgba(177, 79, 67, 0.12);
+      }
+
+      .message-content.wechat-redpacket .wechat-redpacket-card::before {
+        display: none;
+      }
+
+      .message-content.wechat-redpacket .redpacket-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .message-content.wechat-redpacket .redpacket-icon {
+        width: 30px;
+        height: 30px;
+        flex: 0 0 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        background: #ffe2dc;
+        font-size: 17px;
+        filter: none;
+      }
+
+      .message-content.wechat-redpacket .redpacket-title {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.25;
+        color: #a14d45;
+      }
+
+      .message-content.wechat-redpacket .redpacket-amount {
+        margin-top: 2px;
+        font-size: 18px;
+        line-height: 1.1;
+        color: #c65345;
+      }
+
+      .message-content.wechat-redpacket .redpacket-status {
+        font-size: 11px;
+        color: #9e7771;
+      }
+
+      .message-content.wechat-redpacket .redpacket-footer {
+        margin: 7px -2px 0;
+        padding-top: 6px;
+        border-top: 1px solid #f1d8d3;
+        font-size: 10px;
+        line-height: 1.2;
+        color: #bc746c;
+      }
+
+      .message-content.wechat-redpacket .wechat-redpacket-card.claimed {
+        background: #f7f3f1;
+        border-color: #ddd3cf;
+        color: #766b67;
+      }
       .cute-person-name {
         font-size: 12px !important;
         font-weight: bold;
@@ -22744,6 +22942,11 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
       async function uploadCharacterAvatarToSillyTavern(file, charName, dataUrl) {
         console.log(`👤 保存角色头像到角色卡扩展: ${charName}, 文件: ${file.name}`);
 
+        // 运行态只保存服务器返回的短路径；不要把原图 Data URL 写入角色卡或 localStorage。
+        if (/^data:image\//i.test(String(dataUrl || '').trim())) {
+          throw new Error('头像上传未返回短 URL，已取消保存');
+        }
+
         // 直接保存到角色卡扩展/本地配置，不再尝试上传到SillyTavern（避免配额问题）
         console.log('💾 保存头像到角色卡扩展/本地配置...');
 
@@ -25232,7 +25435,8 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         if (!name) return;
         const dataUrl = await readFileAsDataUrl(file);
         const uploaded = await uploadImageAssetForSettings(file, dataUrl, 'private_char_avatar', name);
-        const finalUrl = uploaded || dataUrl;
+        if (!uploaded) throw new Error('头像上传失败，未生成短 URL');
+        const finalUrl = uploaded;
         setCharacterAvatarUrl(name, finalUrl);
         settingsState.charAvatars[name] = finalUrl;
         updateCharAvatars();
@@ -25255,7 +25459,8 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         if (!name) return;
         const dataUrl = await readFileAsDataUrl(file);
         const uploaded = await uploadImageAssetForSettings(file, dataUrl, 'private_chat_wallpaper', `private_wallpaper_${name}`);
-        const finalUrl = uploaded || dataUrl;
+        if (!uploaded) throw new Error('私聊背景上传失败，未生成短 URL');
+        const finalUrl = uploaded;
         setPrivateChatWallpaperForName(name, finalUrl);
         updateWallpaper();
         updatePrivateChatSettingsPreview();
@@ -25275,7 +25480,8 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
           if (!name) return;
           const dataUrl = await readFileAsDataUrl(file);
           const uploaded = await uploadImageAssetForSettings(file, dataUrl, 'group_chat_wallpaper', `group_wallpaper_${name}`);
-          const finalUrl = uploaded || dataUrl;
+          if (!uploaded) throw new Error('群聊背景上传失败，未生成短 URL');
+          const finalUrl = uploaded;
           setCurrentGroupWallpaper(finalUrl);
           updateWallpaper();
           updatePrivateChatSettingsPreview();
@@ -32709,26 +32915,30 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
           if (type === 'avatar') {
             console.log('👤 设置用户头像');
             const uploaded = await tryUploadToSillyTavern('phone_avatar', 'phone_avatar');
-            settingsState.userAvatar = uploaded || dataUrl;
+            if (!uploaded) throw new Error('头像上传失败，未生成短 URL');
+            settingsState.userAvatar = uploaded;
             updateUserAvatars();
             alert('用户头像已更新！');
           } else if (type === 'wallpaper') {
             console.log('🖼️ 设置壁纸');
             const uploaded = await tryUploadToSillyTavern('chat_wallpaper', 'phone_wallpapers');
-            settingsState.wallpaper = uploaded || dataUrl;
+            if (!uploaded) throw new Error('聊天背景上传失败，未生成短 URL');
+            settingsState.wallpaper = uploaded;
             updateWallpaper();
             alert('壁纸已更新！');
           } else if (type === 'homeWallpaper') {
             console.log('🏠 设置主屏壁纸');
             const uploaded = await tryUploadToSillyTavern('home_wallpaper', 'phone_home_wallpapers');
-            settingsState.homeWallpaper = uploaded || dataUrl;
+            if (!uploaded) throw new Error('主屏壁纸上传失败，未生成短 URL');
+            settingsState.homeWallpaper = uploaded;
             updateHomeWallpaper();
             alert('主屏壁纸已更新！');
           } else if (type === 'momentsCover') {
             console.log('🧭 设置朋友圈封面');
             const uploaded = await tryUploadToSillyTavern('moments_cover', 'phone_moments_covers');
+            if (!uploaded) throw new Error('朋友圈封面上传失败，未生成短 URL');
             // Store as a short URL/path; cover rendering already resolves it.
-            if (typeof setMomentsCoverUrl === 'function') setMomentsCoverUrl(uploaded || dataUrl);
+            if (typeof setMomentsCoverUrl === 'function') setMomentsCoverUrl(uploaded);
             updateMomentsCoverPreview();
             try { if (typeof renderMomentsList === 'function') renderMomentsList(); } catch (_) {}
             alert('朋友圈封面已更新！');
@@ -32746,7 +32956,8 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
             console.log(`👤 开始上传角色头像: ${charName}`);
             // 优先上传到 SillyTavern 本地图片目录，避免 data URL 过大导致存储问题
             const uploaded = await tryUploadToSillyTavern('char_avatar', charName);
-            const finalAvatarUrl = uploaded || dataUrl;
+            if (!uploaded) throw new Error('角色头像上传失败，未生成短 URL');
+            const finalAvatarUrl = uploaded;
             // 尝试保存到角色头像系统
             await uploadCharacterAvatarToSillyTavern(file, charName, finalAvatarUrl);
           }
@@ -33453,10 +33664,15 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         document.getElementById('avatarFileInput').click();
       });
 
-      document.getElementById('avatarFileInput').addEventListener('change', (e) => {
+      document.getElementById('avatarFileInput').addEventListener('change', async (e) => {
         const file = e.target.files[0];
-        if (file) {
-          handleFileUpload(file, 'avatar');
+        if (!file) return;
+        try {
+          await handleFileUpload(file, 'avatar');
+        } catch (error) {
+          alert(`头像上传失败: ${error && error.message ? error.message : error}`);
+        } finally {
+          e.target.value = '';
         }
       });
 
@@ -33465,10 +33681,15 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         document.getElementById('wallpaperFileInput').click();
       });
 
-      document.getElementById('wallpaperFileInput').addEventListener('change', (e) => {
+      document.getElementById('wallpaperFileInput').addEventListener('change', async (e) => {
         const file = e.target.files[0];
-        if (file) {
-          handleFileUpload(file, 'wallpaper');
+        if (!file) return;
+        try {
+          await handleFileUpload(file, 'wallpaper');
+        } catch (error) {
+          alert(`聊天背景上传失败: ${error && error.message ? error.message : error}`);
+        } finally {
+          e.target.value = '';
         }
       });
 
@@ -33485,10 +33706,15 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
       document.getElementById('homeWallpaperUploadBtn').addEventListener('click', () => {
         document.getElementById('homeWallpaperFileInput').click();
       });
-      document.getElementById('homeWallpaperFileInput').addEventListener('change', (e) => {
+      document.getElementById('homeWallpaperFileInput').addEventListener('change', async (e) => {
         const file = e.target.files[0];
-        if (file) {
-          handleFileUpload(file, 'homeWallpaper');
+        if (!file) return;
+        try {
+          await handleFileUpload(file, 'homeWallpaper');
+        } catch (error) {
+          alert(`主屏壁纸上传失败: ${error && error.message ? error.message : error}`);
+        } finally {
+          e.target.value = '';
         }
       });
       document.getElementById('homeWallpaperResetBtn').addEventListener('click', () => {
@@ -33499,10 +33725,15 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
       document.getElementById('momentsCoverUploadBtn').addEventListener('click', () => {
         document.getElementById('momentsCoverFileInput').click();
       });
-      document.getElementById('momentsCoverFileInput').addEventListener('change', (e) => {
+      document.getElementById('momentsCoverFileInput').addEventListener('change', async (e) => {
         const file = e.target.files[0];
-        if (file) {
-          handleFileUpload(file, 'momentsCover');
+        if (!file) return;
+        try {
+          await handleFileUpload(file, 'momentsCover');
+        } catch (error) {
+          alert(`朋友圈封面上传失败: ${error && error.message ? error.message : error}`);
+        } finally {
+          e.target.value = '';
         }
       });
       document.getElementById('momentsCoverResetBtn').addEventListener('click', () => {
