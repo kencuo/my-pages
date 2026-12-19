@@ -1274,6 +1274,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 8px;
         padding: 0 10px;
         border-bottom: 1px solid var(--border-primary);
         background: var(--bg-header);
@@ -1282,6 +1283,8 @@
         font-size: 14px;
         color: var(--text-primary);
         font-weight: 600;
+        flex: 1;
+        text-align: center;
       }
       .friends-tabs {
         display: flex;
@@ -1327,8 +1330,21 @@
         background: var(--accent-primary);
         color: #fff;
       }
-      /* 取消好友列表右上角的小x按钮 */
-      #friendsCloseBtn { display: none !important; }
+      .friends-home {
+        width: auto;
+        min-width: 54px;
+        height: 30px;
+        padding: 0 9px;
+        border-radius: 15px;
+        gap: 3px;
+        font-size: 12px;
+        font-weight: 600;
+        flex-shrink: 0;
+      }
+      .friends-home-arrow {
+        font-size: 19px;
+        line-height: 1;
+      }
       .friends-list {
         flex: 1;
         overflow-y: auto;
@@ -6855,7 +6871,7 @@
         flex-direction: column;
         align-items: center;
         justify-content: flex-start;
-        background: url('https://i.postimg.cc/g0fLMkDQ/IMG-2155.jpg') center/cover no-repeat;
+        background: #334465 url('https://i.postimg.cc/g0fLMkDQ/IMG-2155.jpg') center/cover no-repeat;
         z-index: 1400;
         padding-top: 16px;
       }
@@ -6978,7 +6994,7 @@
       .home-overlay .app-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        column-gap: 16px;
+        column-gap: 10px;
         row-gap: 14px;
         justify-items: center;
       }
@@ -7038,6 +7054,7 @@
         gap: 6px;
         cursor: pointer;
         user-select: none;
+        min-width: 0;
       }
       .home-overlay .app-icon {
         width: 48px;
@@ -7056,7 +7073,61 @@
         font-size: 12px;
         color: #ffffff;
         text-shadow: 0 1px 2px rgba(0,0,0,0.25);
+        max-width: 66px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
+
+      .phone-utility-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 1450;
+        display: none;
+        flex-direction: column;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+      }
+      .phone-utility-header {
+        min-height: 46px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 10px;
+        background: var(--bg-header);
+        border-bottom: 1px solid var(--border-primary);
+        box-sizing: border-box;
+      }
+      .phone-utility-header button {
+        border: 0;
+        border-radius: 14px;
+        padding: 7px 10px;
+        background: var(--bg-tertiary);
+        color: var(--text-primary);
+        cursor: pointer;
+      }
+      .phone-utility-title { flex: 1; text-align: center; font-weight: 700; font-size: 15px; }
+      .phone-utility-body { flex: 1; overflow-y: auto; padding: 12px; box-sizing: border-box; }
+      .phone-utility-card {
+        margin-bottom: 10px;
+        padding: 12px;
+        border-radius: 16px;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-primary);
+        box-shadow: 0 5px 16px var(--shadow-light);
+      }
+      .phone-utility-muted { color: var(--text-secondary); font-size: 12px; line-height: 1.5; }
+      .phone-utility-empty { padding: 40px 12px; text-align: center; color: var(--text-secondary); }
+      .phone-utility-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .phone-utility-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--bg-tertiary); }
+      .phone-utility-input, .phone-utility-textarea {
+        width: 100%; box-sizing: border-box; border: 1px solid var(--border-primary);
+        border-radius: 10px; padding: 9px; background: var(--bg-input); color: var(--text-primary); font: inherit;
+      }
+      .phone-utility-textarea { min-height: 120px; resize: vertical; }
+      .phone-utility-primary { background: var(--accent-primary) !important; color: #fff !important; }
+      .phone-utility-row { display: flex; align-items: center; gap: 8px; }
+      .phone-utility-row > *:first-child { flex: 1; }
 
       .ios-dock {
         margin-top: auto;
@@ -7187,11 +7258,38 @@
                 <div class="app-label">设置</div>
               </div>
             </div>
+            <div class="app-grid app-grid-page" data-page="2">
+              <div class="app-item" id="appWallet">
+                <div class="app-icon">👛</div>
+                <div class="app-label">钱包</div>
+              </div>
+              <div class="app-item" id="appAlbum">
+                <div class="app-icon">🖼️</div>
+                <div class="app-label">相册</div>
+              </div>
+              <div class="app-item" id="appMemo">
+                <div class="app-icon">📝</div>
+                <div class="app-label">备忘录</div>
+              </div>
+              <div class="app-item" id="appCalls">
+                <div class="app-icon">📞</div>
+                <div class="app-label">通话</div>
+              </div>
+              <div class="app-item" id="appNotifications">
+                <div class="app-icon">🔔</div>
+                <div class="app-label">通知</div>
+              </div>
+              <div class="app-item" id="appContacts">
+                <div class="app-icon">🪪</div>
+                <div class="app-label">联系人</div>
+              </div>
+            </div>
           </div>
         </div>
         <div class="home-page-dots" id="homeAppDots" aria-label="主屏页码">
           <button class="home-page-dot active" data-page="0" aria-label="第1页"></button>
           <button class="home-page-dot" data-page="1" aria-label="第2页"></button>
+          <button class="home-page-dot" data-page="2" aria-label="第3页"></button>
         </div>
 
         <div class="ios-dock" aria-label="Dock">
@@ -7285,7 +7383,7 @@
       <!-- 联系人 / 群聊 面板 -->
       <div class="friends-panel" id="friendsPanel" aria-hidden="true">
         <div class="friends-header">
-          <button class="friends-close" id="friendsCloseBtn" title="关闭">×</button>
+          <button class="friends-close friends-home" id="friendsCloseBtn" type="button" title="返回手机主屏" aria-label="返回手机主屏"><span class="friends-home-arrow" aria-hidden="true">‹</span>主页</button>
           <button class="friends-ai" id="friendsAiBtn" title="AI生成角色群聊">AI</button>
           <div class="friends-title" id="friendsTitle">联系人</div>
           <button class="friends-add" id="friendsAddBtn" title="添加">+</button>
@@ -7616,10 +7714,10 @@
         }
         .forum-header {
           display: grid;
-          grid-template-columns: 44px 1fr 44px;
+          grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
           align-items: center;
-          gap: 8px;
-          padding: 10px 14px 8px;
+          gap: 4px;
+          padding: 10px 8px 8px;
           background: rgba(255, 255, 255, 0.94);
           border-bottom: 1px solid #eff3f4;
         }
@@ -7636,6 +7734,12 @@
           display: flex;
           align-items: center;
           justify-content: flex-end;
+          gap: 2px;
+        }
+        .forum-header-leading {
+          min-width: 0;
+          display: flex;
+          align-items: center;
           gap: 2px;
         }
         .forum-btn {
@@ -7686,10 +7790,11 @@
           color: #1d9bf0;
           transform: none;
         }
-        #forumBackBtn {
-          width: 40px;
-          min-width: 40px;
-          height: 40px;
+        #forumBackBtn,
+        #forumAvatarBtn {
+          width: 38px;
+          min-width: 38px;
+          height: 38px;
           padding: 0;
           border: none;
           background: transparent;
@@ -7699,10 +7804,20 @@
           justify-content: center;
           overflow: hidden;
         }
-        #forumBackBtn:hover {
+        #forumBackBtn:hover,
+        #forumAvatarBtn:hover {
           background: #f7f9f9;
           transform: none;
           box-shadow: none;
+        }
+        #forumBackBtn svg {
+          width: 21px;
+          height: 21px;
+          fill: none;
+          stroke: currentColor;
+          stroke-width: 2;
+          stroke-linecap: round;
+          stroke-linejoin: round;
         }
         .forum-header-avatar {
           width: 36px;
@@ -8195,9 +8310,14 @@
       </style>
       <div class="forum-overlay" id="forumOverlay" aria-hidden="true">
         <div class="forum-header">
-          <button class="forum-btn" id="forumBackBtn" title="返回">
-            <span class="forum-header-avatar" id="forumHeaderAvatar">我</span>
-          </button>
+          <div class="forum-header-leading">
+            <button class="forum-btn" id="forumBackBtn" type="button" title="返回手机主屏" aria-label="返回手机主屏">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"></path><path d="m11 6-6 6 6 6"></path></svg>
+            </button>
+            <button class="forum-btn" id="forumAvatarBtn" type="button" title="更换我的头像" aria-label="更换我的头像">
+              <span class="forum-header-avatar" id="forumHeaderAvatar" aria-hidden="true">我</span>
+            </button>
+          </div>
           <div class="forum-brand">X</div>
           <div class="forum-header-actions">
             <button class="forum-btn" id="forumClearBtn" title="清空论坛">🗑</button>
@@ -8211,20 +8331,20 @@
         </div>
         <div class="forum-list" id="forumList"></div>
         <button class="forum-btn primary" id="forumPublishBtn" title="发帖">+</button>
-        <div class="forum-bottom-nav" aria-hidden="true">
-          <button class="forum-bottom-item" title="首页">
+        <div class="forum-bottom-nav">
+          <button class="forum-bottom-item" id="forumTimelineTopBtn" type="button" title="论坛首页（回到顶部）" aria-label="论坛首页，回到帖子顶部">
             <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path></svg>
           </button>
-          <button class="forum-bottom-item" title="搜索">
+          <button class="forum-bottom-item" type="button" title="搜索" aria-hidden="true" tabindex="-1">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
           </button>
-          <button class="forum-bottom-item" title="动态">
+          <button class="forum-bottom-item" type="button" title="动态" aria-hidden="true" tabindex="-1">
             <svg viewBox="0 0 24 24"><path d="m13.5 2.5-3 7h4l-4 12 1-9h-4z"></path></svg>
           </button>
-          <button class="forum-bottom-item" title="通知">
+          <button class="forum-bottom-item" type="button" title="通知" aria-hidden="true" tabindex="-1">
             <svg viewBox="0 0 24 24"><path d="M15 17H5.5l1.6-1.6a2 2 0 0 0 .6-1.4V10a4.3 4.3 0 1 1 8.6 0v4a2 2 0 0 0 .6 1.4L19 17z"></path><path d="M10 19a2 2 0 0 0 4 0"></path></svg>
           </button>
-          <button class="forum-bottom-item" title="消息">
+          <button class="forum-bottom-item" type="button" title="消息" aria-hidden="true" tabindex="-1">
             <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"></path><path d="m4 7 8 6 8-6"></path></svg>
           </button>
         </div>
@@ -8552,10 +8672,11 @@
         }
         .shop-header {
           height: 46px;
+          flex-shrink: 0;
           display: flex;
           align-items: center;
-          gap: 8px;
-          padding: 0 10px;
+          gap: 4px;
+          padding: 0 7px;
           background: rgba(255, 248, 241, 0.96);
           border-bottom: 1px solid rgba(187, 118, 52, 0.2);
           backdrop-filter: blur(8px);
@@ -8569,10 +8690,11 @@
           line-height: 1.15;
         }
         .shop-title {
-          font-size: 15px;
+          font-size: 14px;
           font-weight: 700;
           color: #7d3f16;
-          letter-spacing: 0.4px;
+          letter-spacing: 0;
+          white-space: nowrap;
         }
         .shop-subtitle {
           font-size: 11px;
@@ -8593,6 +8715,12 @@
         .shop-btn.primary {
           background: linear-gradient(180deg, #ff8e42 0%, #ff6a1f 100%);
           color: #fff;
+        }
+        .shop-header .shop-btn {
+          min-width: 28px;
+          padding: 0 6px;
+          flex-shrink: 0;
+          white-space: nowrap;
         }
         .shop-body {
           flex: 1;
@@ -10590,6 +10718,8 @@ function applyUserAvatar(avatarElement) {
       function normalizeAvatarToken(rawToken) {
         const raw = String(rawToken || '').trim();
         if (!raw) return '';
+        // 保留完整 URL、酒馆本地路径和 IMGDATA 标记，避免误当作图床文件名。
+        if (/^(?:https?:\/\/|data:|blob:|\/)/i.test(raw) || /(?:^|\|)IMGDATA:/i.test(raw)) return raw;
         const catboxUrlMatch = raw.match(/https?:\/\/files\.catbox\.moe\/([a-zA-Z0-9._-]+\.(?:jpe?g|png|gif|webp|bmp))/i);
         if (catboxUrlMatch && catboxUrlMatch[1]) return catboxUrlMatch[1];
         const catboxFileMatch = raw.match(/([a-zA-Z0-9._-]+\.(?:jpe?g|png|gif|webp|bmp))/i);
@@ -13138,11 +13268,11 @@ function applyUserAvatar(avatarElement) {
         function getSillyTavernBaseUrl() {
           // When running inside SillyTavern (http/https), this is the correct origin.
           const origin = (window.location && window.location.origin) ? String(window.location.origin) : '';
-          if (origin && origin !== 'null') return origin.replace(/\/+$/, '');
+          if (/^https?:\/\//i.test(origin)) return origin.replace(/\/+$/, '');
           // If embedded and same-origin access is allowed, try parent origin.
           try {
             const pOrigin = (window.parent && window.parent.location && window.parent.location.origin) ? String(window.parent.location.origin) : '';
-            if (pOrigin && pOrigin !== 'null') return pOrigin.replace(/\/+$/, '');
+            if (/^https?:\/\//i.test(pOrigin)) return pOrigin.replace(/\/+$/, '');
           } catch (_) {}
           // Fallback for opening this HTML via file:// (preview mode). Adjust if your ST runs elsewhere.
           return 'http://127.0.0.1:8000';
@@ -13151,7 +13281,7 @@ function applyUserAvatar(avatarElement) {
         function absolutizeMaybe(u) {
           const s = String(u || '').trim();
           if (!s) return '';
-          if (/^https?:\/\//i.test(s) || s.startsWith('data:')) return s;
+          if (/^https?:\/\//i.test(s) || s.startsWith('data:') || s.startsWith('blob:')) return s;
           if (s.startsWith('/')) return getSillyTavernBaseUrl() + s;
           return s;
         }
@@ -13170,7 +13300,7 @@ function applyUserAvatar(avatarElement) {
           } catch (_) {}
         }
         // Absolute/relative URLs (SillyTavern serves /user/images/... under same origin)
-        if (/^https?:\/\//i.test(v) || v.startsWith('data:') || v.startsWith('/')) return absolutizeMaybe(v);
+        if (/^https?:\/\//i.test(v) || v.startsWith('data:') || v.startsWith('blob:') || v.startsWith('/')) return absolutizeMaybe(v);
         const catboxFileMatch = String(v).match(/([a-zA-Z0-9._-]+\.(?:jpe?g|png|gif|webp|bmp))/i);
         if (catboxFileMatch && catboxFileMatch[1]) {
           return `https://files.catbox.moe/${catboxFileMatch[1]}`;
@@ -13593,17 +13723,78 @@ function applyUserAvatar(avatarElement) {
         return options;
       }
 
-      function promptShopForwardTarget() {
+      let activeShopForwardDialog = null;
+
+      function promptShopForwardTarget(details = {}) {
         const options = getConversationSelectionOptions();
         if (!options.length) {
           try { showToast('还没有可转发的私聊或群聊'); } catch (_) {}
-          return null;
+          return Promise.resolve(null);
         }
-        if (options.length === 1) return options[0];
-        const activeMode = getActiveConversationMode();
-        const activeIndex = getActiveConversationIndex();
-        const preferred = options.find(opt => opt.type === activeMode && opt.index !== activeIndex);
-        return preferred || options[0];
+        if (activeShopForwardDialog) return Promise.resolve(null);
+        const parent = document.getElementById('shopOverlay');
+        if (!parent) return Promise.resolve(null);
+        return new Promise(resolve => {
+          const mask = document.createElement('div');
+          mask.setAttribute('role', 'dialog');
+          mask.setAttribute('aria-modal', 'true');
+          mask.setAttribute('aria-label', '选择付款消息收件人');
+          mask.style.cssText = 'position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(45,24,10,.5);';
+          mask.innerHTML = `<div style="box-sizing:border-box;width:100%;max-width:340px;max-height:90%;overflow:auto;padding:18px;background:#fffaf6;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.2);">
+            <div style="font-size:16px;font-weight:700;margin-bottom:10px;">选择收件人</div>
+            <div data-shop-forward-detail style="font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-word;margin-bottom:12px;"></div>
+            <select data-shop-forward-select aria-label="收件人" style="box-sizing:border-box;width:100%;padding:9px;border:1px solid #dfb99d;border-radius:8px;background:white;color:#4b2c14;"></select>
+            <div data-shop-forward-warning style="display:none;color:#a74919;font-size:12px;line-height:1.5;margin-top:10px;">相同内容已经发给过该收件人。再次发送会产生一条新消息。</div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+              <button type="button" class="shop-btn" data-shop-forward-cancel>取消</button>
+              <button type="button" class="shop-btn primary" data-shop-forward-confirm disabled>确认转发</button>
+            </div></div>`;
+          const detail = mask.querySelector('[data-shop-forward-detail]');
+          detail.textContent = `${details.label || '付款消息'} · ¥${formatShopMoney(details.amount)}\n${details.summary || ''}`;
+          const select = mask.querySelector('[data-shop-forward-select]');
+          const placeholder = document.createElement('option');
+          placeholder.value = '';
+          placeholder.textContent = '请选择聊天';
+          select.appendChild(placeholder);
+          options.forEach((option, idx) => {
+            const el = document.createElement('option');
+            el.value = String(idx);
+            el.textContent = option.label;
+            select.appendChild(el);
+          });
+          const warning = mask.querySelector('[data-shop-forward-warning]');
+          const confirmButton = mask.querySelector('[data-shop-forward-confirm]');
+          const finish = value => {
+            if (!activeShopForwardDialog) return;
+            activeShopForwardDialog = null;
+            mask.remove();
+            resolve(value);
+          };
+          activeShopForwardDialog = () => finish(null);
+          select.addEventListener('change', () => {
+            const target = select.value === '' ? null : options[Number(select.value)];
+            confirmButton.disabled = !target;
+            const duplicate = target && normalizeShopPayRecords(getShopData().payRecords).some(record =>
+              record.targetType === target.type && record.targetName === target.name &&
+              record.amount === normalizeShopMoney(details.amount) && record.summary === details.summary &&
+              record.status === details.status
+            );
+            warning.style.display = duplicate ? 'block' : 'none';
+            confirmButton.textContent = duplicate ? '仍然转发' : '确认转发';
+          });
+          mask.querySelector('[data-shop-forward-cancel]').addEventListener('click', () => finish(null));
+          confirmButton.addEventListener('click', () => {
+            const target = select.value === '' ? null : options[Number(select.value)];
+            if (!target) return;
+            confirmButton.disabled = true;
+            finish(target);
+          });
+          mask.addEventListener('keydown', event => {
+            if (event.key === 'Escape') finish(null);
+          });
+          parent.appendChild(mask);
+          select.focus();
+        });
       }
 
       function appendPaymentMessageToConversation(target, line) {
@@ -13621,6 +13812,7 @@ function applyUserAvatar(avatarElement) {
           type: 'payment-request',
           paymentId,
           paymentStatus: line.status,
+          paymentPayer: line.payer || '',
           amount: normalizeShopMoney(line.amount),
           paymentSummary: line.summary,
           targetType: target.type,
@@ -13636,20 +13828,20 @@ function applyUserAvatar(avatarElement) {
         };
         if (target.type === 'group') {
           const groups = getGroupConversations();
-          if (!groups[target.index]) return false;
+          if (!groups[target.index] || String(groups[target.index].name || '').trim() !== target.name) return false;
           if (!Array.isArray(groups[target.index].messages)) groups[target.index].messages = [];
           groups[target.index].messages.push(msg);
-          if (state.groupChatMode && (state.currentGroupIndex || 0) === target.index) {
+          if (getActiveConversationMode() === 'group' && (state.currentGroupIndex || 0) === target.index) {
             state.messageHistory = [...groups[target.index].messages];
             renderAllMessages();
           }
           return true;
         }
         const privates = getPrivateConversations();
-        if (!privates[target.index]) return false;
+        if (!privates[target.index] || String(privates[target.index].name || '').trim() !== target.name) return false;
         if (!Array.isArray(privates[target.index].messages)) privates[target.index].messages = [];
         privates[target.index].messages.push(msg);
-        if (!state.groupChatMode && (state.currentPrivateIndex || 0) === target.index) {
+        if (getActiveConversationMode() === 'private' && (state.currentPrivateIndex || 0) === target.index) {
           state.messageHistory = [...privates[target.index].messages];
           renderAllMessages();
         }
@@ -13690,6 +13882,12 @@ function applyUserAvatar(avatarElement) {
         if (!item) return;
         const cart = normalizeShopCartItems(shop.cart);
         const existing = cart.find(it => String(it.itemId) === String(item.id));
+        const available = Math.max(0, Number(item.stock) || 0);
+        const inCart = cart.filter(it => String(it.itemId) === String(item.id)).reduce((sum, it) => sum + it.qty, 0);
+        if (inCart >= available) {
+          try { showToast(available ? '购物车数量已达到库存上限' : '该商品已售罄'); } catch (_) {}
+          return;
+        }
         if (existing) {
           existing.qty += 1;
         } else {
@@ -13707,6 +13905,14 @@ function applyUserAvatar(avatarElement) {
         const cart = normalizeShopCartItems(getShopData().cart);
         const target = cart.find(it => String(it.itemId) === String(itemId));
         if (!target) return;
+        if (delta > 0) {
+          const stockItem = (getShopData().items || []).find(it => String(it.id) === String(itemId));
+          const inCart = cart.filter(it => String(it.itemId) === String(itemId)).reduce((sum, it) => sum + it.qty, 0);
+          if (!stockItem || inCart >= Math.max(0, Number(stockItem.stock) || 0)) {
+            try { showToast('购物车数量已达到库存上限'); } catch (_) {}
+            return;
+          }
+        }
         target.qty = Math.max(0, target.qty + delta);
         const next = cart.filter(it => it.qty > 0);
         setShopData({ cart: next });
@@ -13717,11 +13923,45 @@ function applyUserAvatar(avatarElement) {
         return items.map(it => `${it.name}x${it.qty}`).join('、');
       }
 
+      function getShopCartStockIssue(cart, items) {
+        const catalog = Array.isArray(items) ? items : [];
+        const totals = new Map();
+        for (const line of normalizeShopCartItems(cart)) {
+          const key = String(line.itemId);
+          const old = totals.get(key);
+          totals.set(key, { name: line.name, qty: line.qty + (old ? old.qty : 0) });
+        }
+        for (const [id, line] of totals) {
+          const item = catalog.find(it => String(it.id) === id);
+          if (!item) return `「${line.name}」已不在商品列表，请移除后重新选择。`;
+          if (line.qty > item.stock) return `「${line.name}」库存不足，当前库存为 ${item.stock}。`;
+        }
+        return '';
+      }
+
+      function reduceShopStock(items, cart) {
+        const quantities = new Map();
+        normalizeShopCartItems(cart).forEach(line => {
+          const id = String(line.itemId);
+          quantities.set(id, (quantities.get(id) || 0) + line.qty);
+        });
+        return (items || []).map(item => ({
+          ...item,
+          stock: Math.max(0, item.stock - (quantities.get(String(item.id)) || 0)),
+        }));
+      }
+
       function checkoutShopCart() {
         const shop = getShopData();
         const cart = normalizeShopCartItems(shop.cart);
         if (!cart.length) {
           try { showToast('购物车为空'); } catch (_) {}
+          return;
+        }
+        const stockIssue = getShopCartStockIssue(cart, shop.items);
+        if (stockIssue) {
+          setShopStatus(stockIssue);
+          try { showToast(stockIssue); } catch (_) {}
           return;
         }
         const total = calculateShopCartTotal(cart);
@@ -13731,63 +13971,123 @@ function applyUserAvatar(avatarElement) {
           return;
         }
         const summary = createShopOrderSummary(cart);
-        setShopData({
-          money: normalizeShopMoney(shop.money - total),
-          cart: [],
-        });
-        const recordId = buildShopPayRecordId({ status: '已购买', amount: total, summary, time: getFullTimeStr() });
-        addShopPayRecord({
+        const remainingItems = reduceShopStock(shop.items, cart);
+        const recordId = `shop_pay_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+        const record = {
           id: recordId,
           status: '已购买',
+          payer: 'user',
+          orderItems: cart,
+          stockApplied: true,
+          orderGroupId: recordId,
           amount: total,
           summary,
           time: getFullTimeStr(),
-        }, { skipRender: false, skipSync: false });
+        };
+        setShopData({
+          money: normalizeShopMoney(shop.money - total),
+          items: remainingItems,
+          cart: [],
+          payRecords: [...shop.payRecords, record],
+        });
         setShopStatus(`已完成付款：${summary}，扣除 ¥${formatShopMoney(total)}。`);
       }
 
-      function forwardShopPaymentRequest(asPaid = false) {
+      async function forwardShopPaymentRequest(asPaid = false) {
         const shop = getShopData();
         const cart = normalizeShopCartItems(shop.cart);
         if (!cart.length) {
           try { showToast('购物车为空'); } catch (_) {}
           return;
         }
-        const target = promptShopForwardTarget();
-        if (!target) return;
         const total = calculateShopCartTotal(cart);
         const summary = createShopOrderSummary(cart);
+        const stockIssue = getShopCartStockIssue(cart, shop.items);
+        if (stockIssue) {
+          setShopStatus(stockIssue);
+          try { showToast(stockIssue); } catch (_) {}
+          return;
+        }
         const status = asPaid ? '已付款' : '待付款';
-        const paymentId = buildShopPayRecordId({ status, amount: total, summary, targetType: target.type, targetName: target.name, time: getFullTimeStr() });
-        const ok = appendPaymentMessageToConversation(target, { id: paymentId, paymentId, status, amount: total, summary });
+        const target = await promptShopForwardTarget({
+          label: asPaid ? '角色代付（已付款，不扣自己余额）' : '请求对方付款',
+          status, amount: total, summary,
+        });
+        if (!target) return;
+        const latestShop = getShopData();
+        if (JSON.stringify(normalizeShopCartItems(latestShop.cart)) !== JSON.stringify(cart)) {
+          setShopStatus('购物车已经变化，请重新确认后转发。');
+          return;
+        }
+        const latestStockIssue = getShopCartStockIssue(cart, latestShop.items);
+        if (latestStockIssue) {
+          setShopStatus(latestStockIssue);
+          return;
+        }
+        const earlierRequest = asPaid && [...latestShop.payRecords].reverse().find(record =>
+          (record.status === '待付款' || record.status === '帮付款') &&
+          record.targetType === target.type && record.targetName === target.name &&
+          record.amount === total && record.summary === summary
+        );
+        const paymentId = earlierRequest ? earlierRequest.id : `shop_pay_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+        const orderGroupId = earlierRequest ? (earlierRequest.orderGroupId || earlierRequest.id) : paymentId;
+        const alreadySettled = latestShop.payRecords.some(it =>
+          (it.orderGroupId || it.id) === orderGroupId && it.stockApplied
+        );
+        const payer = asPaid ? 'character' : '';
+        const ok = appendPaymentMessageToConversation(target, { paymentId, status, amount: total, summary, payer });
         if (!ok) {
           try { showToast('转发失败'); } catch (_) {}
           return;
         }
-        addShopPayRecord({
+        const record = {
           id: paymentId,
           status,
+          payer,
+          orderItems: cart,
+          stockApplied: asPaid,
+          orderGroupId,
           amount: total,
           summary,
           targetType: target.type,
           targetName: target.name,
           time: getFullTimeStr(),
-        }, { skipRender: false, skipSync: false });
-        setShopData({ lastForwardTarget: { type: target.type, name: target.name } }, { skipRender: true, skipSync: false });
-        setShopStatus(`已转发到${target.type === 'group' ? '群聊' : '私聊'}「${target.name}」：${status} ¥${formatShopMoney(total)}。`);
+        };
+        const next = {
+          payRecords: [...latestShop.payRecords.filter(it => it.id !== paymentId).map(it =>
+            asPaid && (it.orderGroupId || it.id) === orderGroupId
+              ? { ...it, status: '已付款', payer: 'character', stockApplied: true } : it
+          ), record],
+          lastForwardTarget: { type: target.type, name: target.name },
+        };
+        if (asPaid) {
+          next.items = alreadySettled ? latestShop.items : reduceShopStock(latestShop.items, cart);
+          next.cart = [];
+        }
+        setShopData(next);
+        setShopStatus(asPaid
+          ? `已由角色代付并转发到${target.type === 'group' ? '群聊' : '私聊'}「${target.name}」，未扣除你的余额。`
+          : `已转发付款请求到${target.type === 'group' ? '群聊' : '私聊'}「${target.name}」。`);
       }
 
-      function forwardShopRecordById(recordId) {
+      async function forwardShopRecordById(recordId) {
         const shop = getShopData();
         const record = normalizeShopPayRecords(shop.payRecords).find(it => String(it.id) === String(recordId));
         if (!record) return;
-        const target = promptShopForwardTarget();
-        if (!target) return;
         const status = record.status === '待付款' ? '待付款' : (record.status === '帮付款' ? '帮付款' : '已付款');
+        const target = await promptShopForwardTarget({
+          label: status, status, amount: record.amount, summary: record.summary,
+        });
+        if (!target) return;
+        if (!normalizeShopPayRecords(getShopData().payRecords).some(it => it.id === record.id)) {
+          setShopStatus('付款记录已发生变化，请重新选择。');
+          return;
+        }
+        const paymentId = `shop_pay_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
         const ok = appendPaymentMessageToConversation(target, {
-          id: record.id,
-          paymentId: record.id,
+          paymentId,
           status,
+          payer: record.payer,
           amount: record.amount,
           summary: record.summary,
         });
@@ -13797,8 +14097,12 @@ function applyUserAvatar(avatarElement) {
         }
         setShopStatus(`已将记录转发到${target.type === 'group' ? '群聊' : '私聊'}「${target.name}」。`);
         addShopPayRecord({
-          id: record.id,
+          id: paymentId,
           status,
+          payer: record.payer,
+          orderItems: record.orderItems,
+          stockApplied: record.stockApplied,
+          orderGroupId: record.orderGroupId || record.id,
           amount: record.amount,
           summary: record.summary,
           targetType: target.type,
@@ -13842,7 +14146,7 @@ function applyUserAvatar(avatarElement) {
         }
         const currentShop = getShopData();
         if (currentShop.loading) return;
-        setShopData({ loading: true }, { skipRender: true, skipSync: true });
+        setShopData({ loading: true }, { skipRender: true, skipSync: true, skipPersist: true });
         setShopStatus(mode === 'append' ? '正在让 AI 继续补货...' : '正在让 AI 刷新余额和商品...');
         const currentItemsText = (currentShop.items || [])
           .slice(0, 12)
@@ -13930,7 +14234,8 @@ function applyUserAvatar(avatarElement) {
             setShopStatus('AI 这次没有输出有效的商店格式，可以再试一次。');
             return;
           }
-          const existingItems = normalizeShopItems(currentShop.items);
+          const latestShop = getShopData();
+          const existingItems = normalizeShopItems(latestShop.items);
           const itemMap = new Map(existingItems.map(it => [String(it.name), it]));
           if (mode === 'append') {
             parsed.items.forEach((item) => {
@@ -13939,13 +14244,21 @@ function applyUserAvatar(avatarElement) {
           } else {
             parsed.items.forEach((item) => itemMap.set(String(item.name), item));
           }
+          const selectedIds = new Set(normalizeShopCartItems(latestShop.cart).map(it => String(it.itemId)));
+          const selectedItems = existingItems.filter(it => selectedIds.has(String(it.id)));
+          const selectedNames = new Set(selectedItems.map(it => it.name));
+          const refreshedItems = parsed.items.length
+            ? [...selectedItems, ...parsed.items.filter(it => !selectedNames.has(it.name))]
+            : existingItems;
+          const moneyChangedDuringRequest = latestShop.money !== currentShop.money;
           setShopData({
-            money: parsed.money == null ? currentShop.money : parsed.money,
-            items: mode === 'append' ? [...itemMap.values()] : parsed.items,
+            money: parsed.money == null || moneyChangedDuringRequest ? latestShop.money : parsed.money,
+            items: mode === 'append' ? [...itemMap.values()] : refreshedItems,
             lastGeneratedAt: getFullTimeStr(),
             loading: false,
           }, { skipRender: false, skipSync: false });
-          setShopStatus(mode === 'append' ? `已补充 ${parsed.items.length} 件商品。` : `已刷新余额和 ${parsed.items.length} 件商品。`);
+          setShopStatus((mode === 'append' ? `已补充 ${parsed.items.length} 件商品。` : `已刷新 ${parsed.items.length} 件商品。`) +
+            (moneyChangedDuringRequest ? ' 生成期间余额发生变化，已保留当前余额。' : ''));
         } catch (e) {
           setShopData({ loading: false }, { skipRender: true, skipSync: true });
           setShopStatus('AI 商店生成失败，请稍后再试。');
@@ -13981,15 +14294,15 @@ function applyUserAvatar(avatarElement) {
             itemsList.innerHTML = '<div class="shop-empty">还没有商品，点右上角“补货”或点“余额”先让 AI 生成一批。</div>';
           } else {
             itemsList.innerHTML = shop.items.map(item => `
-              <div class="shop-item-card" data-item-id="${item.id}">
+              <div class="shop-item-card" data-item-id="${escapeHtmlText(item.id)}">
                 <div class="shop-item-top">
-                  <div class="shop-item-name">${item.name}</div>
+                  <div class="shop-item-name">${escapeHtmlText(item.name)}</div>
                   <div class="shop-item-price">¥${formatShopMoney(item.price)}</div>
                 </div>
-                <div class="shop-item-intro">${item.intro}</div>
+                <div class="shop-item-intro">${escapeHtmlText(item.intro)}</div>
                 <div class="shop-item-actions">
                   <span class="shop-qty-box">库存 ${item.stock}</span>
-                  <button class="shop-btn primary" data-shop-add="${item.id}" type="button">加入购物车</button>
+                  <button class="shop-btn primary" data-shop-add="${escapeHtmlText(item.id)}" type="button" ${item.stock <= 0 ? 'disabled' : ''}>${item.stock <= 0 ? '已售罄' : '加入购物车'}</button>
                 </div>
               </div>
             `).join('');
@@ -14001,23 +14314,23 @@ function applyUserAvatar(avatarElement) {
             cartList.innerHTML = '<div class="shop-empty">先从左边加点商品进购物车吧。</div>';
           } else {
             cartList.innerHTML = cart.map(item => `
-              <div class="shop-cart-entry" data-cart-item="${item.itemId}">
+              <div class="shop-cart-entry" data-cart-item="${escapeHtmlText(item.itemId)}">
                 <div class="shop-cart-entry-head">
-                  <div class="shop-cart-entry-name">${item.name} x${item.qty}</div>
+                  <div class="shop-cart-entry-name">${escapeHtmlText(item.name)} x${item.qty}</div>
                   <div class="shop-cart-entry-price">¥${formatShopMoney(item.price * item.qty)}</div>
                 </div>
                 <div class="shop-cart-entry-meta">单价 ¥${formatShopMoney(item.price)}</div>
                 <div class="shop-cart-entry-actions">
-                  <button class="shop-btn" data-shop-minus="${item.itemId}" type="button">-1</button>
-                  <button class="shop-btn" data-shop-plus="${item.itemId}" type="button">+1</button>
-                  <button class="shop-btn" data-shop-remove="${item.itemId}" type="button">移除</button>
+                  <button class="shop-btn" data-shop-minus="${escapeHtmlText(item.itemId)}" type="button">-1</button>
+                  <button class="shop-btn" data-shop-plus="${escapeHtmlText(item.itemId)}" type="button">+1</button>
+                  <button class="shop-btn" data-shop-remove="${escapeHtmlText(item.itemId)}" type="button">移除</button>
                 </div>
               </div>
             `).join('') + `
               <div class="shop-checkout-actions">
                 <button class="shop-btn primary" id="shopCheckoutBtn" type="button">自己付款</button>
                 <button class="shop-btn" id="shopForwardPendingBtn" type="button">转发请求付款</button>
-                <button class="shop-btn" id="shopForwardPaidBtn" type="button">转发已付款</button>
+                <button class="shop-btn" id="shopForwardPaidBtn" type="button">角色代付并转发</button>
               </div>
             `;
           }
@@ -14029,12 +14342,12 @@ function applyUserAvatar(avatarElement) {
             payList.innerHTML = [...shop.payRecords].reverse().map(record => `
               <div class="shop-pay-entry">
                 <div class="shop-pay-entry-head">
-                  <div class="shop-pay-entry-status">${record.status}</div>
+                  <div class="shop-pay-entry-status">${escapeHtmlText(record.payer === 'character' && record.status === '已付款' ? '角色代付（已付款）' : record.payer === 'user' ? '自己付款（已付款）' : record.status)}</div>
                   <div class="shop-pay-entry-amount">¥${formatShopMoney(record.amount)}</div>
                 </div>
-                <div class="shop-pay-entry-summary">${record.summary}${record.targetName ? `\n目标：${record.targetName}` : ''}${record.time ? `\n时间：${record.time}` : ''}</div>
+                <div class="shop-pay-entry-summary">${escapeHtmlText(record.summary)}${record.targetName ? `\n目标：${escapeHtmlText(record.targetName)}` : ''}${record.time ? `\n时间：${escapeHtmlText(record.time)}` : ''}</div>
                 <div class="shop-cart-entry-actions">
-                  <button class="shop-btn" data-shop-forward-record="${record.id}" type="button">转发这条记录</button>
+                  <button class="shop-btn" data-shop-forward-record="${escapeHtmlText(record.id)}" type="button">转发这条记录</button>
                 </div>
               </div>
             `).join('');
@@ -14119,6 +14432,7 @@ function applyUserAvatar(avatarElement) {
       }
 
       function closeShopOverlay() {
+        if (activeShopForwardDialog) activeShopForwardDialog();
         const overlay = document.getElementById('shopOverlay');
         if (overlay) {
           overlay.style.display = 'none';
@@ -14882,8 +15196,8 @@ function applyUserAvatar(avatarElement) {
           el.style.backgroundImage = '';
           el.style.color = '#ffffff';
         }
-        el.title = '点击更换我的头像';
-        el.onclick = () => openForumAvatarPicker(name);
+        const avatarBtn = document.getElementById('forumAvatarBtn');
+        if (avatarBtn) avatarBtn.onclick = () => openForumAvatarPicker(name);
       }
 
       function openForumAvatarPicker(authorName) {
@@ -14939,7 +15253,7 @@ function applyUserAvatar(avatarElement) {
           empty.className = 'forum-empty';
           empty.innerHTML = `
             <div class="forum-empty-title">时间线还是空的</div>
-            <div class="forum-empty-subtitle">点右上角“发帖”，这里就会像推文流一样滚起来。</div>
+            <div class="forum-empty-subtitle">点右下角的“＋”发帖，这里就会像推文流一样滚起来。</div>
           `;
           list.appendChild(empty);
           return;
@@ -15440,10 +15754,15 @@ function applyUserAvatar(avatarElement) {
         if (!overlay || overlay.dataset.bound === '1') return;
         overlay.dataset.bound = '1';
         const backBtn = document.getElementById('forumBackBtn');
+        const timelineTopBtn = document.getElementById('forumTimelineTopBtn');
         const clearBtn = document.getElementById('forumClearBtn');
         const aiBtn = document.getElementById('forumAiPostBtn');
         const publishBtn = document.getElementById('forumPublishBtn');
         if (backBtn) backBtn.onclick = closeForumPanel;
+        if (timelineTopBtn) timelineTopBtn.onclick = () => {
+          const list = document.getElementById('forumList');
+          if (list) list.scrollTop = 0;
+        };
         if (clearBtn) clearBtn.onclick = () => {
           if (!Array.isArray(state.forum) || state.forum.length === 0) {
             try { showToast('论坛已经是空的'); } catch (_) {}
@@ -15742,27 +16061,61 @@ function applyUserAvatar(avatarElement) {
         const list = Array.isArray(messages) ? messages : [];
         const paymentMessages = list.filter(msg => msg && String(msg.type || '') === 'payment-request');
         if (!paymentMessages.length) return;
-        const normalizedRecords = normalizeShopPayRecords(paymentMessages.map((msg, idx) => ({
-          id: msg.paymentId || msg.id || buildShopPayRecordId({
+        const shop = getShopData();
+        const currentRecords = normalizeShopPayRecords(shop.payRecords || []);
+        const currentById = new Map(currentRecords.map(record => [record.id, record]));
+        const normalizedRecords = normalizeShopPayRecords(paymentMessages.map((msg, idx) => {
+          const id = msg.paymentId || msg.id || buildShopPayRecordId({
             status: msg.paymentStatus,
             amount: msg.amount,
             summary: msg.paymentSummary || msg.content,
             time: msg.fullTime || msg.time || '',
-          }, idx),
-          status: msg.paymentStatus || '待付款',
-          amount: msg.amount || 0,
-          summary: msg.paymentSummary || msg.content || '',
-          targetType: msg.targetType || '',
-          targetName: msg.targetName || '',
-          time: msg.fullTime || msg.time || '',
-        })));
+          }, idx);
+          const previous = currentById.get(id) || {};
+          return {
+            id,
+            status: previous.stockApplied && (previous.status === '已付款' || previous.status === '已购买') &&
+              (msg.paymentStatus === '待付款' || msg.paymentStatus === '帮付款')
+              ? previous.status : (msg.paymentStatus || '待付款'),
+            payer: msg.paymentPayer || previous.payer ||
+              (msg.sender === 'char' && ['帮付款', '已付款', '已购买'].includes(msg.paymentStatus) ? 'character' : ''),
+            orderItems: previous.orderItems || [],
+            stockApplied: !!previous.stockApplied,
+            orderGroupId: previous.orderGroupId || '',
+            amount: msg.amount || 0,
+            summary: msg.paymentSummary || msg.content || '',
+            targetType: msg.targetType || previous.targetType || '',
+            targetName: msg.targetName || previous.targetName || '',
+            time: msg.fullTime || msg.time || previous.time || '',
+          };
+        }));
         if (!normalizedRecords.length) return;
-        const currentRecords = normalizeShopPayRecords(getShopData().payRecords || []);
-        const mergedRecords = normalizeShopPayRecords([...(currentRecords || []), ...normalizedRecords]);
+        let mergedRecords = normalizeShopPayRecords([...(currentRecords || []), ...normalizedRecords]);
+        let nextItems = shop.items;
+        let nextCart = shop.cart;
+        const settledGroups = new Map();
+        normalizedRecords.forEach(record => {
+          const previous = currentById.get(record.id);
+          if (!previous || !['已付款', '已购买'].includes(record.status) || !previous.orderItems.length) return;
+          const groupId = previous.orderGroupId || previous.id;
+          if (settledGroups.has(groupId)) return;
+          const alreadyApplied = currentRecords.some(it => (it.orderGroupId || it.id) === groupId && it.stockApplied);
+          if (!alreadyApplied) {
+            nextItems = reduceShopStock(nextItems, previous.orderItems);
+            if (JSON.stringify(normalizeShopCartItems(nextCart)) === JSON.stringify(previous.orderItems)) nextCart = [];
+          }
+          settledGroups.set(groupId, record.payer || 'character');
+        });
+        if (settledGroups.size) {
+          mergedRecords = mergedRecords.map(record => {
+            const payer = settledGroups.get(record.orderGroupId || record.id);
+            return payer ? { ...record, status: '已付款', payer, stockApplied: true } : record;
+          });
+        }
         const currentKey = JSON.stringify(currentRecords);
         const nextKey = JSON.stringify(mergedRecords);
-        if (currentKey === nextKey) return;
-        setShopData({ payRecords: mergedRecords }, {
+        if (currentKey === nextKey && nextItems === shop.items && nextCart === shop.cart) return;
+        setShopData({ payRecords: mergedRecords, items: nextItems, cart: nextCart }, {
           skipRender: !!options.skipRender,
           skipSync: !!options.skipSync,
           skipPersist: !!options.skipPersist,
@@ -15806,7 +16159,8 @@ function applyUserAvatar(avatarElement) {
             if (!name) return null;
             const price = normalizeShopMoney(it && it.price);
             const intro = sanitizeShopInlineField(it && it.intro ? it.intro : '暂无简介');
-            const stock = Math.max(0, parseInt(it && it.stock, 10) || 99);
+            const parsedStock = Number.parseInt(it && it.stock, 10);
+            const stock = Number.isFinite(parsedStock) ? Math.max(0, parsedStock) : 99;
             const id = sanitizeShopInlineField(it && it.id ? it.id : `shop_item_${Date.now()}_${idx}`);
             return { id, name, price, intro, stock };
           })
@@ -15820,6 +16174,11 @@ function applyUserAvatar(avatarElement) {
         for (let idx = list.length - 1; idx >= 0; idx--) {
           const it = list[idx];
             const status = sanitizeShopInlineField(it && it.status ? it.status : '已购买');
+            const payer = it && (it.payer === 'user' || it.payer === 'character')
+              ? it.payer : (status === '已购买' ? 'user' : '');
+            const orderItems = normalizeShopCartItems(it && it.orderItems);
+            const stockApplied = !!(it && it.stockApplied);
+            const orderGroupId = sanitizeShopInlineField(it && it.orderGroupId ? it.orderGroupId : '');
             const amount = normalizeShopMoney(it && it.amount);
             const summary = sanitizeShopInlineField(it && it.summary ? it.summary : '');
             const targetType = sanitizeShopInlineField(it && it.targetType ? it.targetType : '');
@@ -15837,7 +16196,7 @@ function applyUserAvatar(avatarElement) {
             if (!summary) continue;
             if (seen.has(id)) continue;
             seen.add(id);
-            normalized.unshift({ id, status, amount, summary, targetType, targetName, time });
+            normalized.unshift({ id, status, payer, amount, summary, targetType, targetName, time, orderItems, stockApplied, orderGroupId });
         }
         return normalized;
       }
@@ -15860,6 +16219,40 @@ function applyUserAvatar(avatarElement) {
         };
       }
 
+      // 同层协议保留原有三字段商品格式，库存和稳定 ID 从本地缓存补回。
+      function restoreShopItemMetadata(messageItems, cachedItems) {
+        const buckets = new Map();
+        const key = item => JSON.stringify([item.name, item.price, item.intro]);
+        normalizeShopItems(cachedItems).forEach(item => {
+          const k = key(item);
+          if (!buckets.has(k)) buckets.set(k, []);
+          buckets.get(k).push(item);
+        });
+        return normalizeShopItems(messageItems).map(item => {
+          const matches = buckets.get(key(item));
+          const cached = matches && matches.shift();
+          return cached ? { ...item, id: cached.id, stock: cached.stock } : item;
+        });
+      }
+
+      function restoreShopPaymentMetadata(messageRecords, cachedRecords) {
+        const cachedById = new Map(normalizeShopPayRecords(cachedRecords).map(record => [record.id, record]));
+        return normalizeShopPayRecords(messageRecords).map(record => {
+          const cached = cachedById.get(record.id);
+          if (!cached) return record;
+          return {
+            ...record,
+            payer: record.payer || cached.payer,
+            orderItems: record.orderItems.length ? record.orderItems : cached.orderItems,
+            stockApplied: record.stockApplied || cached.stockApplied,
+            orderGroupId: record.orderGroupId || cached.orderGroupId,
+            targetType: record.targetType || cached.targetType,
+            targetName: record.targetName || cached.targetName,
+            time: record.time || cached.time,
+          };
+        });
+      }
+
       function summarizeShopCart(cart) {
         const normalized = normalizeShopCartItems(cart);
         if (!normalized.length) return '';
@@ -15868,7 +16261,7 @@ function applyUserAvatar(avatarElement) {
 
       function calculateShopCartTotal(cart) {
         const normalized = normalizeShopCartItems(cart);
-        return normalized.reduce((sum, it) => sum + normalizeShopMoney(it.price) * Math.max(1, parseInt(it.qty, 10) || 1), 0);
+        return normalizeShopMoney(normalized.reduce((sum, it) => sum + normalizeShopMoney(it.price) * Math.max(1, parseInt(it.qty, 10) || 1), 0));
       }
 
       function serializeShopToTag(shopData) {
@@ -16050,7 +16443,7 @@ function applyUserAvatar(avatarElement) {
         try {
           const raw = localStorage.getItem(getShopStorageKey());
           if (!raw) return normalizeShopData({});
-          return normalizeShopData(JSON.parse(raw));
+          return normalizeShopData({ ...JSON.parse(raw), loading: false });
         } catch (e) {
           console.warn('加载商店缓存失败', e);
           return normalizeShopData({});
@@ -16125,7 +16518,10 @@ function applyUserAvatar(avatarElement) {
 
         const entries = getDiaryEntriesByFriend(name);
         if (!entries.length) {
-          box.innerHTML = `<div class="diary-empty">${name} 还没有日记，点击右上角“AI写”生成。</div>`;
+          const empty = document.createElement('div');
+          empty.className = 'diary-empty';
+          empty.textContent = `${name} 还没有日记，点击右上角“AI写”生成。`;
+          box.appendChild(empty);
           return;
         }
 
@@ -18461,6 +18857,9 @@ function applyUserAvatar(avatarElement) {
           });
         }
 
+        // 消息允许基础富文本，但不允许脚本、内联事件属性或危险 URL。
+        content = sanitizeMessageHtml(content);
+
         // 如果是对方的消息且包含图片URL，显示图片
         if (msg.sender === 'char' && imageUrls.length > 0) {
           // 先显示文本内容
@@ -18523,6 +18922,60 @@ function applyUserAvatar(avatarElement) {
           textSpan.innerHTML = content;
           contentDiv.appendChild(textSpan);
         }
+      }
+
+      function sanitizeMessageHtml(html) {
+        const allowedTags = new Set([
+          'A', 'B', 'BLOCKQUOTE', 'BR', 'CODE', 'DEL', 'DIV', 'EM', 'I',
+          'IMG', 'LI', 'OL', 'P', 'PRE', 'S', 'SPAN', 'STRONG', 'U', 'UL'
+        ]);
+        const dropTags = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'TEMPLATE']);
+        const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+        const output = document.createDocumentFragment();
+        const copySafe = (source, destination) => {
+          for (const node of source.childNodes) {
+            if (node.nodeType === Node.TEXT_NODE) {
+              destination.appendChild(document.createTextNode(node.nodeValue || ''));
+              continue;
+            }
+            if (node.nodeType !== Node.ELEMENT_NODE) continue;
+            const tag = node.tagName.toUpperCase();
+            if (dropTags.has(tag)) continue;
+            if (!allowedTags.has(tag)) {
+              copySafe(node, destination);
+              continue;
+            }
+            const safe = document.createElement(tag.toLowerCase());
+            if (tag === 'A') {
+              const href = node.getAttribute('href') || '';
+              try {
+                const url = new URL(href, document.baseURI);
+                if (['http:', 'https:', 'mailto:'].includes(url.protocol)) safe.setAttribute('href', url.href);
+              } catch (_) {}
+              safe.setAttribute('rel', 'noopener noreferrer');
+              safe.setAttribute('target', '_blank');
+              const title = node.getAttribute('title');
+              if (title) safe.setAttribute('title', title.slice(0, 300));
+            } else if (tag === 'IMG') {
+              const src = node.getAttribute('src') || '';
+              if (!/^https:\/\//i.test(src) && !/^data:image\/(png|gif|jpeg|webp);base64,/i.test(src)) continue;
+              safe.setAttribute('src', src);
+              safe.setAttribute('alt', (node.getAttribute('alt') || '').slice(0, 300));
+              safe.setAttribute('loading', 'lazy');
+              if (node.classList.contains('emoji')) safe.className = 'emoji';
+            } else {
+              const title = node.getAttribute('title');
+              if (title) safe.setAttribute('title', title.slice(0, 300));
+              if (node.classList.contains('emoji')) safe.className = 'emoji';
+            }
+            copySafe(node, safe);
+            destination.appendChild(safe);
+          }
+        };
+        copySafe(doc.body, output);
+        const container = document.createElement('div');
+        container.appendChild(output);
+        return container.innerHTML;
       }
 
       function enableInlineMessageEditing(contentDiv, msg, idx) {
@@ -18612,7 +19065,9 @@ function applyUserAvatar(avatarElement) {
 
         // 🔄 先显示原消息内容2秒
         const originalContent = msg.originalContent || msg.content || '消息';
-        contentDiv.innerHTML = `<span>${originalContent}</span>`;
+        const original = document.createElement('span');
+        original.innerHTML = sanitizeMessageHtml(originalContent);
+        contentDiv.replaceChildren(original);
 
         // 2秒后开始撤回动画
         setTimeout(() => {
@@ -19179,7 +19634,21 @@ function applyUserAvatar(avatarElement) {
         }
 
         // 原有的文件消息渲染
-        contentDiv.innerHTML = `<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:20px;">📄</span><div><div style="font-weight:600;">${msg.fileFormat ? msg.fileFormat.toUpperCase() : 'FILE'}</div><div style="font-size:13px;white-space:pre-wrap;color:#333;">${msg.fileContent}</div></div></div>`;
+        const wrapper = document.createElement('div');
+        wrapper.style.cssText = 'display:flex;align-items:center;gap:8px;';
+        const icon = document.createElement('span');
+        icon.style.fontSize = '20px';
+        icon.textContent = '📄';
+        const details = document.createElement('div');
+        const format = document.createElement('div');
+        format.style.fontWeight = '600';
+        format.textContent = msg.fileFormat ? String(msg.fileFormat).toUpperCase() : 'FILE';
+        const fileContent = document.createElement('div');
+        fileContent.style.cssText = 'font-size:13px;white-space:pre-wrap;color:#333;';
+        fileContent.textContent = String(msg.fileContent || '');
+        details.append(format, fileContent);
+        wrapper.append(icon, details);
+        contentDiv.replaceChildren(wrapper);
       }
 
       function renderDocumentMessage(contentDiv, msg) {
@@ -19282,6 +19751,13 @@ function applyUserAvatar(avatarElement) {
         const summary = sanitizeShopInlineField(msg.paymentSummary || msg.content || '');
         const isHelpPay = status === '帮付款';
         const isDone = status === '已付款' || status === '已购买';
+        let payer = msg.paymentPayer || '';
+        try {
+          const record = getShopData().payRecords.find(it => it.id === msg.paymentId);
+          if (!payer && record) payer = record.payer || '';
+        } catch (_) {}
+        const statusLabel = isDone && payer === 'character' ? '角色代付（已付款）'
+          : (isDone && payer === 'user' ? '自己付款（已付款）' : status);
         const accent = isHelpPay ? '#3b82f6' : (isDone ? '#16a34a' : '#ff7a1a');
         contentDiv.style.background = '#fffaf6';
         contentDiv.style.border = `1px solid ${accent}33`;
@@ -19289,10 +19765,10 @@ function applyUserAvatar(avatarElement) {
         contentDiv.style.boxShadow = `0 6px 18px ${accent}18`;
         contentDiv.innerHTML = `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-            <div style="font-size:14px;font-weight:700;color:${accent};">${status}</div>
+            <div style="font-size:14px;font-weight:700;color:${accent};">${escapeHtmlText(statusLabel)}</div>
             <div style="font-size:16px;font-weight:800;color:${accent};">¥${amount}</div>
           </div>
-          <div style="margin-top:8px;font-size:12px;line-height:1.5;color:#6e4b2d;white-space:pre-wrap;word-break:break-word;">${summary}</div>
+          <div style="margin-top:8px;font-size:12px;line-height:1.5;color:#6e4b2d;white-space:pre-wrap;word-break:break-word;">${escapeHtmlText(summary)}</div>
           <div style="margin-top:8px;font-size:11px;color:#aa7a52;">${isHelpPay ? '对方正在帮你付款' : (isDone ? '付款状态已完成' : '等待付款中')}</div>
         `;
       }
@@ -24938,7 +25414,7 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         overlay.addEventListener('click', event => {
           if (event.target === overlay) close();
         });
-        overlay.querySelector('[data-action="generate"]').onclick = () => {
+        overlay.querySelector('[data-action="generate"]').onclick = async () => {
           const prompt = mergeTextToImagePromptParts(positiveInput.value, descriptionInput.value);
           if (!prompt) {
             descriptionInput.focus();
@@ -24949,8 +25425,13 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
           const size = String(overlay.querySelector('#textToImageSize').value || '');
           const dimensions = size ? size.split('x').map(Number) : [null, null];
           const target = captureImageGenerationTarget();
+          const generateButton = overlay.querySelector('[data-action="generate"]');
+          if (generateButton) {
+            generateButton.disabled = true;
+            generateButton.textContent = '生成中…';
+          }
           close();
-          sendTextToImageRequestMessage(prompt, {
+          await generateImagePromptForTarget(prompt, {
             sender: 'user',
             negativePrompt,
             width: dimensions[0],
@@ -27719,10 +28200,12 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         const addBtn = document.getElementById('friendsAddBtn');
         const aiBtn = document.getElementById('friendsAiBtn');
         const tabs = document.querySelectorAll('#friendsTabs .friends-tab');
-        // 禁用关闭按钮（小x），仅允许通过选择列表项进入聊天
         if (closeBtn) {
-          try { closeBtn.style.display = 'none'; } catch(_) {}
-          closeBtn.onclick = null;
+          closeBtn.onclick = () => {
+            toggleFriendsPanel(false);
+            const homeOverlay = document.getElementById('homeOverlay');
+            if (homeOverlay) homeOverlay.style.display = 'flex';
+          };
         }
         if (addBtn) addBtn.onclick = openAddChoiceModal;
         if (aiBtn) {
@@ -30344,15 +30827,17 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
                 const payRecords = parseShopPayFromShouji(currentRawMessage || previousRawMessage);
                 const shopFromStore = loadShopDataLegacy();
                 const resolvedShop = (Array.isArray(shopFromMsg.items) && shopFromMsg.items.length)
-                  ? shopFromMsg
+                  ? { ...shopFromMsg, items: restoreShopItemMetadata(shopFromMsg.items, shopFromStore.items) }
                  : shopFromStore;
               const resolvedPayRecords = Array.isArray(payRecords) && payRecords.length
-                ? payRecords
+                ? restoreShopPaymentMetadata(payRecords, shopFromStore.payRecords)
                 : (Array.isArray(shopFromStore.payRecords) ? shopFromStore.payRecords : []);
               state.shopData = normalizeShopData({
                 ...shopFromStore,
                 ...resolvedShop,
                 payRecords: resolvedPayRecords,
+                lastGeneratedAt: shopFromStore.lastGeneratedAt || resolvedShop.lastGeneratedAt,
+                lastForwardTarget: shopFromStore.lastForwardTarget || resolvedShop.lastForwardTarget,
                 cart: Array.isArray(shopFromStore && shopFromStore.cart) && shopFromStore.cart.length
                   ? shopFromStore.cart
                   : (Array.isArray(state.shopData && state.shopData.cart) ? state.shopData.cart : []),
@@ -32679,7 +33164,7 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         if (!pageNodes.length) return;
 
         const validPageCount = pageNodes.filter((p) => p.querySelector('.app-item')).length;
-        const totalPages = Math.max(1, Math.min(2, validPageCount));
+        const totalPages = Math.max(1, Math.min(3, validPageCount));
 
         const dots = Array.from(dotsWrap.querySelectorAll('.home-page-dot'));
         dots.forEach((dot, idx) => {
@@ -35036,43 +35521,7 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
   <!-- 🎉 消息特效容器 -->
   <div id="messageEffectsContainer" class="message-effects-container"></div>
   <script>
-    // 云音乐应用绑定（独立，避免与其它绑定冲突）
-    (function setupCloudMusic(){
-      const open = () => {
-        try {
-          const o = document.getElementById('cloudMusicOverlay');
-          if (o) { o.style.display = 'flex'; o.setAttribute('aria-hidden','false'); }
-          // Lazy-assign iframe src using obfuscated origin to avoid exposing raw URL
-          try {
-            const f = document.getElementById('cloudMusicFrame');
-            if (f && (!f.src || f.src === 'about:blank') && typeof CLOUD_MUSIC_ORIGIN === 'string' && CLOUD_MUSIC_ORIGIN) {
-              f.src = CLOUD_MUSIC_ORIGIN;
-            }
-          } catch(_) {}
-          const homeOverlay = document.getElementById('homeOverlay');
-          if (homeOverlay) homeOverlay.style.display = 'none';
-        } catch(_){}
-      };
-      const close = () => {
-        try {
-          const o = document.getElementById('cloudMusicOverlay');
-          if (o) { o.style.display = 'none'; o.setAttribute('aria-hidden','true'); }
-        } catch(_){}
-      };
-      const bind = () => {
-        try {
-          const app = document.getElementById('appCloudMusic');
-          if (app) app.onclick = open;
-          const btnClose = document.getElementById('cloudMusicClose');
-          if (btnClose) btnClose.onclick = close;
-          const homeBtn = document.getElementById('homeBtn');
-          const homeDockBtn = document.getElementById('homeDockBtn');
-          if (homeBtn) homeBtn.addEventListener('click', close);
-          if (homeDockBtn) homeDockBtn.addEventListener('click', close);
-        } catch(_){}
-      };
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once: true }); else bind();
-    })();
+
   (function(){
         const chatRoot = document.querySelector('.chat-messages');
         if (!chatRoot) return;
@@ -35372,92 +35821,7 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         }
       })();
     </script>
-    <script>
-      // 主屏与应用点击逻辑：进入聊天先展示好友列表
-      document.addEventListener('DOMContentLoaded', function () {
-        const homeOverlay = document.getElementById('homeOverlay');
-        const appChat = document.getElementById('appChat');
-        const appMessages = document.getElementById('appMessages');
-        const appMoments = document.getElementById('appMoments');
-        const appForum = document.getElementById('appForum');
-        const appStore = document.getElementById('appStore');
-        const appMusic = document.getElementById('appMusic');
-        const appCloudMusic = document.getElementById('appCloudMusic');
-        const appDivination = document.getElementById('appDivination');
-        const appDiary = document.getElementById('appDiary');
-        const appPhoneInspection = document.getElementById('appPhoneInspection');
-        const appSettings = document.getElementById('appSettings');
-        const homeBtn = document.getElementById('homeBtn');
-
-        const showHome = () => {
-          try { if (typeof closeDiaryPanel === 'function') closeDiaryPanel(); } catch (_) {}
-          try { if (typeof closeShopOverlay === 'function') closeShopOverlay(); } catch (_) {}
-          if (homeOverlay) homeOverlay.style.display = 'flex';
-        };
-        const openChat = () => {
-          if (homeOverlay) homeOverlay.style.display = 'none';
-          try { if (typeof toggleFriendsPanel === 'function') toggleFriendsPanel(true); } catch (_) {}
-        };
-
-        if (appChat) appChat.addEventListener('click', openChat);
-        if (appMessages) appMessages.addEventListener('click', openChat);
-        if (homeBtn) homeBtn.addEventListener('click', showHome);
-        const homeDockBtn = document.getElementById('homeDockBtn');
-        if (homeDockBtn) homeDockBtn.addEventListener('click', showHome);
-
-        const placeholder = (name) => () => { try { alert(name + ' 功能暂未实现'); } catch (_) {} };
-        if (appMoments) appMoments.addEventListener('click', () => {
-          try {
-            if (typeof openMomentsPanel === 'function') return openMomentsPanel();
-          } catch (_) {}
-          return placeholder('朋友圈')();
-        });
-        if (appForum) appForum.addEventListener('click', () => {
-          try {
-            if (typeof openForumPanel === 'function') return openForumPanel();
-          } catch (_) {}
-          return placeholder('论坛')();
-        });
-        if (appStore) appStore.addEventListener('click', () => {
-          try {
-            if (typeof openShopOverlay === 'function') return openShopOverlay();
-          } catch (_) {}
-          return placeholder('商店')();
-        });
-        if (appMusic) appMusic.addEventListener('click', placeholder('音乐'));
-        if (appDivination) appDivination.addEventListener('click', () => {
-          try {
-            if (typeof openDivinationPanel === 'function') return openDivinationPanel();
-          } catch (_) {}
-          return placeholder('占卜')();
-        });
-        if (appDiary) appDiary.addEventListener('click', () => {
-          try {
-            if (typeof openDiaryPanel === 'function') return openDiaryPanel();
-          } catch (_) {}
-          return placeholder('日记本')();
-        });
-        if (appPhoneInspection) appPhoneInspection.addEventListener('click', () => {
-          try { if (typeof openPhoneInspectionApp === 'function') return openPhoneInspectionApp(); } catch (_) {}
-          return placeholder('查手机')();
-        });
-        if (appCloudMusic) appCloudMusic.addEventListener('click', () => {
-          if (homeOverlay) homeOverlay.style.display = 'none';
-          const o = document.getElementById('cloudMusicOverlay');
-          if (o) { o.style.display = 'flex'; o.setAttribute('aria-hidden','false'); }
-        });
-        const cloudMusicClose = document.getElementById('cloudMusicClose');
-        if (cloudMusicClose) cloudMusicClose.addEventListener('click', () => {
-          const o = document.getElementById('cloudMusicOverlay');
-          if (o) { o.style.display = 'none'; o.setAttribute('aria-hidden','true'); }
-        });
-        if (appSettings) appSettings.addEventListener('click', () => {
-          if (homeOverlay) homeOverlay.style.display = 'none';
-          try { if (typeof showSettings === 'function') showSettings(); } catch (_) {}
-        });
-      });
-    </script>
-    <script>
+<script>
       // SillyTavern sandbox-safe clicks for home apps (bind immediately if DOM is ready)
       (function bindHomeApps(){
         const bind = () => {
@@ -35472,9 +35836,12 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
           const appDivination = document.getElementById('appDivination');
           const appDiary = document.getElementById('appDiary');
           const appPhoneInspection = document.getElementById('appPhoneInspection');
+          const appCloudMusic = document.getElementById('appCloudMusic');
           const appSettings = document.getElementById('appSettings');
           const homeBtn = document.getElementById('homeBtn');
           const homeDockBtn = document.getElementById('homeDockBtn');
+          const cloudMusicOverlay = document.getElementById('cloudMusicOverlay');
+          const cloudMusicClose = document.getElementById('cloudMusicClose');
           const momentsBackBtn = document.getElementById('momentsBackBtn');
           const momentsClearBtn = document.getElementById('momentsClearBtn');
           const momentsAiBtn = document.getElementById('momentsAiBtn');
@@ -35497,12 +35864,17 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
           };
 
           const showHome = () => {
+            try { if (typeof toggleFriendsPanel === 'function') toggleFriendsPanel(false); } catch (_) {}
             try { if (typeof closeMomentsPanel === 'function') closeMomentsPanel(); } catch (_) {}
             try { if (typeof closeForumPanel === 'function') closeForumPanel(); } catch (_) {}
             try { if (typeof closeDivinationPanel === 'function') closeDivinationPanel(); } catch (_) {}
             try { if (typeof closeDiaryPanel === 'function') closeDiaryPanel(); } catch (_) {}
             try { if (typeof closePhoneInspection === 'function') closePhoneInspection(); } catch (_) {}
             try { if (typeof closeShopOverlay === 'function') closeShopOverlay(); } catch (_) {}
+            if (cloudMusicOverlay) {
+              cloudMusicOverlay.style.display = 'none';
+              cloudMusicOverlay.setAttribute('aria-hidden', 'true');
+            }
             if (homeOverlay) homeOverlay.style.display = 'flex';
           };
 
@@ -35537,6 +35909,24 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
           if (appPhoneInspection) appPhoneInspection.onclick = () => {
             try { if (typeof openPhoneInspectionApp === 'function') return openPhoneInspectionApp(); } catch(_) {}
             showToastSafe('查手机功能暂不可用');
+          };
+          if (appCloudMusic) appCloudMusic.onclick = () => {
+            if (homeOverlay) homeOverlay.style.display = 'none';
+            if (cloudMusicOverlay) {
+              cloudMusicOverlay.style.display = 'flex';
+              cloudMusicOverlay.setAttribute('aria-hidden', 'false');
+            }
+            const frame = document.getElementById('cloudMusicFrame');
+            if (frame && (!frame.src || frame.src === 'about:blank') && typeof CLOUD_MUSIC_ORIGIN === 'string' && CLOUD_MUSIC_ORIGIN) {
+              frame.src = CLOUD_MUSIC_ORIGIN;
+            }
+          };
+          if (cloudMusicClose) cloudMusicClose.onclick = () => {
+            if (cloudMusicOverlay) {
+              cloudMusicOverlay.style.display = 'none';
+              cloudMusicOverlay.setAttribute('aria-hidden', 'true');
+            }
+            if (homeOverlay) homeOverlay.style.display = 'flex';
           };
           if (appSettings) appSettings.onclick = () => {
             if (homeOverlay) homeOverlay.style.display = 'none';
@@ -35631,21 +36021,121 @@ ${GROUP_AIREQUEST_EXTRA_PROMPT_BODY}`;
         }
       })();
     </script>
+    <script>
+      // 手机工具箱：钱包、相册、备忘录、通话、通知和联系人详情
+      (function initPhoneUtilityApps() {
+        const appIds = ['appWallet', 'appAlbum', 'appMemo', 'appCalls', 'appNotifications', 'appContacts'];
+        const appTitles = {
+          wallet: '钱包', album: '相册', memo: '备忘录', calls: '通话记录', notifications: '通知中心', contacts: '联系人'
+        };
+        const getCharacterKey = () => {
+          try {
+            const info = typeof getCurrentCharacterInfo === 'function' ? getCurrentCharacterInfo() : { id: 'default' };
+            return String(info.id || info.name || 'default').replace(/[^\w.-]+/g, '_');
+          } catch (_) { return 'default'; }
+        };
+        const escapeText = value => String(value == null ? '' : value);
+        const card = (html = '') => `<div class="phone-utility-card">${html}</div>`;
+        const getText = msg => String(msg && (msg.content || msg.text || msg.imageDescription) || '').trim();
+        const getImageSources = () => {
+          const out = [];
+          const push = (raw, label = '') => {
+            const value = String(raw || '').trim();
+            if (!value || out.some(item => item.src === value)) return;
+            out.push({ src: value, label });
+          };
+          const messages = Array.isArray(state.messageHistory) ? state.messageHistory : [];
+          messages.forEach(msg => {
+            if (msg && msg.imageData) push(msg.imageData, msg.imageDescription || '聊天图片');
+            const text = getText(msg);
+            const matches = text.match(/(?:https?:\/\/[^\s<>"']+|\/user\/images\/[^\s<>"']+)/g) || [];
+            matches.forEach(url => push(url, '聊天图片'));
+          });
+          (Array.isArray(state.moments) ? state.moments : []).forEach(post => push(post && post.image, '朋友圈'));
+          (Array.isArray(state.forum) ? state.forum : []).forEach(post => push(post && (post.image || post.imageUrl), '论坛'));
+          return out;
+        };
+        const getCallLogs = () => {
+          const messages = Array.isArray(state.messageHistory) ? state.messageHistory : [];
+          return messages.filter(msg => {
+            const type = String(msg && msg.type || '').toLowerCase();
+            const text = getText(msg);
+            return ['voice-call', 'call', 'video-call', 'voice'].includes(type) || /通话|来电|拨打|接听|未接/.test(text);
+          }).slice(-50).reverse();
+        };
+        const getNotifications = () => {
+          const notices = [];
+          const messages = Array.isArray(state.messageHistory) ? state.messageHistory : [];
+          messages.slice(-15).reverse().forEach(msg => {
+            const text = getText(msg);
+            if (!text) return;
+            notices.push({ icon: msg.sender === 'char' ? '💬' : '✉️', title: msg.sender === 'char' ? '收到新消息' : '已发送消息', text, time: msg.time || '' });
+          });
+          (Array.isArray(state.moments) ? state.moments : []).slice(-5).reverse().forEach(post => notices.push({ icon: '🧭', title: '朋友圈动态', text: post.content || '有新的朋友圈动态', time: post.time || '' }));
+          (Array.isArray(state.forum) ? state.forum : []).slice(-5).reverse().forEach(post => notices.push({ icon: '🗂️', title: '论坛动态', text: post.title || post.content || '有新的论坛动态', time: post.time || '' }));
+          try { normalizeShopPayRecords(getShopData().payRecords).slice(-5).reverse().forEach(record => notices.push({ icon: '💳', title: `付款${record.status}`, text: record.summary, time: record.time || '' })); } catch (_) {}
+          return notices.slice(0, 30);
+        };
+        const getOverlay = () => {
+          let overlay = document.getElementById('phoneUtilityOverlay');
+          if (overlay) return overlay;
+          overlay = document.createElement('div');
+          overlay.id = 'phoneUtilityOverlay';
+          overlay.className = 'phone-utility-overlay';
+          overlay.setAttribute('aria-hidden', 'true');
+          overlay.innerHTML = '<div class="phone-utility-header"><button type="button" data-utility-back>‹ 主页</button><div class="phone-utility-title" data-utility-title></div><button type="button" data-utility-refresh>刷新</button></div><div class="phone-utility-body" data-utility-body></div>';
+          document.querySelector('.cute-phone')?.appendChild(overlay);
+          overlay.querySelector('[data-utility-back]').onclick = () => {
+            overlay.style.display = 'none'; overlay.setAttribute('aria-hidden', 'true');
+            const home = document.getElementById('homeOverlay'); if (home) home.style.display = 'flex';
+          };
+          overlay.querySelector('[data-utility-refresh]').onclick = () => renderUtilityApp(overlay.dataset.app || 'notifications', overlay);
+          return overlay;
+        };
+        const renderWallet = body => {
+          let shop = { money: 0, payRecords: [] };
+          try { shop = getShopData(); } catch (_) {}
+          const records = normalizeShopPayRecords(shop.payRecords || []);
+          body.innerHTML = `<div class="phone-utility-card"><div class="phone-utility-muted">当前余额</div><div style="font-size:30px;font-weight:800;color:var(--accent-primary);margin-top:4px;">¥${formatShopMoney(shop.money)}</div><div class="phone-utility-muted">商店余额、自己付款和角色代付会在这里汇总。</div></div>` +
+            (records.length ? records.slice().reverse().map(record => card(`<div class="phone-utility-row"><strong>${escapeText(record.payer === 'character' ? '角色代付' : record.payer === 'user' ? '自己付款' : record.status)}</strong><strong>¥${formatShopMoney(record.amount)}</strong></div><div style="margin-top:6px;">${escapeText(record.summary)}</div><div class="phone-utility-muted" style="margin-top:5px;">${escapeText(record.targetName ? `目标：${record.targetName} · ` : '')}${escapeText(record.time)}</div>`)).join('') : '<div class="phone-utility-empty">还没有付款记录</div>');
+        };
+        const renderAlbum = body => {
+          const images = getImageSources();
+          body.innerHTML = images.length ? `<div class="phone-utility-grid">${images.map(item => `<img src="${escapeText(item.src).replace(/"/g, '&quot;')}" alt="${escapeText(item.label)}" loading="lazy">`).join('')}</div>` : '<div class="phone-utility-empty">聊天、朋友圈和论坛里的图片会出现在这里</div>';
+          body.querySelectorAll('img').forEach(img => img.onclick = () => { try { showImageModal(img.src); } catch (_) {} });
+        };
+        const renderMemo = body => {
+          const key = `ctrl_phone_memo_${getCharacterKey()}`;
+          let value = ''; try { value = localStorage.getItem(key) || ''; } catch (_) {}
+          body.innerHTML = `<div class="phone-utility-card"><div class="phone-utility-muted">只属于你的剧情线索、待办和角色秘密</div><textarea class="phone-utility-textarea" data-memo-input placeholder="写下想记住的事情……"></textarea><div style="display:flex;justify-content:flex-end;margin-top:9px;"><button type="button" class="phone-utility-header button phone-utility-primary" data-memo-save>保存备忘录</button></div></div><div class="phone-utility-muted">数据保存在当前角色的手机设置里。</div>`;
+          const input = body.querySelector('[data-memo-input]'); input.value = value;
+          body.querySelector('[data-memo-save]').onclick = () => { try { localStorage.setItem(key, input.value); showToast('备忘录已保存'); } catch (_) { showToast('备忘录保存失败'); } };
+        };
+        const renderCalls = body => {
+          const logs = getCallLogs();
+          body.innerHTML = logs.length ? logs.map(msg => card(`<div class="phone-utility-row"><span style="font-size:22px;">${msg.sender === 'char' ? '📲' : '📞'}</span><div><strong>${escapeText(msg.sender === 'char' ? (msg.charName || '角色来电') : '我方通话')}</strong><div class="phone-utility-muted">${escapeText(getText(msg))}</div></div><span class="phone-utility-muted">${escapeText(msg.time || '')}</span></div>`)).join('') : '<div class="phone-utility-empty">还没有检测到通话记录</div>';
+        };
+        const renderNotifications = body => {
+          const notices = getNotifications();
+          body.innerHTML = notices.length ? notices.map(item => card(`<div class="phone-utility-row"><span style="font-size:21px;">${item.icon}</span><div><strong>${escapeText(item.title)}</strong><div style="margin-top:4px;line-height:1.4;">${escapeText(item.text)}</div><div class="phone-utility-muted" style="margin-top:4px;">${escapeText(item.time)}</div></div></div>`)).join('') : '<div class="phone-utility-empty">暂时没有通知</div>';
+        };
+        const renderContacts = body => {
+          const list = typeof getPrivateConversations === 'function' ? getPrivateConversations() : [];
+          body.innerHTML = list.length ? list.map((conv, idx) => { const name = String(conv && conv.name || `好友${idx + 1}`); const count = Array.isArray(conv && conv.messages) ? conv.messages.length : 0; return card(`<button type="button" data-contact-index="${idx}" style="border:0;background:none;width:100%;text-align:left;color:inherit;padding:0;cursor:pointer;"><div class="phone-utility-row"><div style="width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--accent-primary);color:white;font-weight:700;">${escapeText(name.charAt(0))}</div><div><strong>${escapeText(name)}</strong><div class="phone-utility-muted">${count} 条聊天记录 · 点击查看详情</div></div></div></button>`); }).join('') : '<div class="phone-utility-empty">还没有联系人</div>';
+          body.querySelectorAll('[data-contact-index]').forEach(btn => btn.onclick = () => { const conv = list[Number(btn.dataset.contactIndex)]; const name = String(conv && conv.name || '好友'); const count = Array.isArray(conv && conv.messages) ? conv.messages.length : 0; body.innerHTML = card(`<div style="text-align:center;font-size:42px;">🪪</div><h3 style="text-align:center;margin:8px 0;">${escapeText(name)}</h3><div class="phone-utility-muted" style="text-align:center;">私聊好友 · ${count} 条记录</div>`) + `<button type="button" class="phone-utility-header button phone-utility-primary" data-contact-list>返回联系人列表</button>`; body.querySelector('[data-contact-list]').onclick = () => renderContacts(body); });
+        };
+        const renderUtilityApp = (app, overlay = getOverlay()) => {
+          overlay.dataset.app = app;
+          overlay.querySelector('[data-utility-title]').textContent = appTitles[app] || '手机应用';
+          const body = overlay.querySelector('[data-utility-body]');
+          ({ wallet: renderWallet, album: renderAlbum, memo: renderMemo, calls: renderCalls, notifications: renderNotifications, contacts: renderContacts }[app] || renderNotifications)(body);
+        };
+        const openUtilityApp = app => { const overlay = getOverlay(); const home = document.getElementById('homeOverlay'); if (home) home.style.display = 'none'; overlay.style.display = 'flex'; overlay.setAttribute('aria-hidden', 'false'); renderUtilityApp(app, overlay); };
+        window.openPhoneUtilityApp = openUtilityApp;
+        const bind = () => appIds.forEach(id => { const el = document.getElementById(id); if (el) el.onclick = () => openUtilityApp(({ appWallet: 'wallet', appAlbum: 'album', appMemo: 'memo', appCalls: 'calls', appNotifications: 'notifications', appContacts: 'contacts' })[id]); });
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once: true }); else bind();
+      })();
+    </script>
   </body>
 </html>
 
-<script>
-  // 统一绑定主屏“设置”应用的点击行为（冗余保护）
-  document.addEventListener('DOMContentLoaded', function () {
-    try {
-      const homeOverlay = document.getElementById('homeOverlay');
-      const appSettings = document.getElementById('appSettings');
-      if (appSettings) {
-        appSettings.addEventListener('click', function () {
-          if (homeOverlay) homeOverlay.style.display = 'none';
-          try { if (typeof showSettings === 'function') showSettings(); } catch (_) {}
-        });
-      }
-    } catch (_) {}
-  });
-</script>
